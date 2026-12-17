@@ -1,0 +1,110 @@
+{
+  "version": 2,
+  "items": [
+    {
+      "id": "about-safa",
+      "title_ar": "نبذة عني: الذكاء الاصطناعي وتطوير التطبيقات",
+      "title_en": "About Me: Artificial Intelligence and App Development",
+      "summary_ar": "تعريف موجز بي وبمجالات اهتمامي ومشاريعي البرمجية، ورؤيتي لبناء تطبيقات ذكية وعملية تخدم التعليم والأعمال.",
+      "summary_en": "A short introduction to me, my fields of interest and my software projects, and my vision for building smart, practical apps for education and business.",
+      "content_ar": [
+        {
+          "type": "paragraph",
+          "text": "أنا الأستاذ صفاء محمد، باحث في مجال الذكاء الاصطناعي ومطور تطبيقات. أهتم باستكشاف التقنيات الحديثة وتوظيفها في تطوير حلول برمجية مبتكرة تخدم الإنسان والتعليم والأعمال."
+        },
+        {
+          "type": "paragraph",
+          "text": "أؤمن بأن البرمجة ليست مجرد كتابة شيفرات، بل هي عملية ابتكار تبدأ بفهم المشكلة وتنتهي ببناء حل عملي يسهّل حياة المستخدم ويحقق قيمة حقيقية."
+        },
+        {
+          "type": "heading",
+          "text": "مجالات الاهتمام"
+        },
+        {
+          "type": "list",
+          "items": [
+            "الذكاء الاصطناعي وتطبيقاته.",
+            "البحث والتطوير في التقنيات الحديثة.",
+            "تطوير تطبيقات سطح المكتب والويب.",
+            "التقنيات التعليمية والتعليم الذكي.",
+            "هندسة البرمجيات وقواعد البيانات.",
+            "تصميم واجهات وتجربة المستخدم.",
+            "التحول الرقمي وأتمتة الأعمال."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "مشاريعي البرمجية"
+        },
+        {
+          "type": "paragraph",
+          "text": "أعمل على مشاريع متنوعة، منها حقيبة المعلم للمواد والأدوات التعليمية، والحقيبة المكتبية لتنظيم المستندات في المكاتب ومراكز الطباعة، وأنكي المحاسبي لإدارة الأعمال المالية، والجامعة العراقية الذكية في مجال التعليم الجامعي الذكي."
+        },
+        {
+          "type": "heading",
+          "text": "رؤيتي التقنية"
+        },
+        {
+          "type": "paragraph",
+          "text": "أطمح إلى المساهمة في بناء مستقبل رقمي أكثر تطوراً من خلال تطبيقات ذكية وعملية، وتوظيف الذكاء الاصطناعي في معالجة التحديات الواقعية. أؤمن بأن أفضل الحلول التقنية هي التي تجمع بين الابتكار والبساطة والموثوقية، وتضع احتياجات المستخدم في مقدمة أولوياتها."
+        },
+        {
+          "type": "paragraph",
+          "text": "يسعدني التواصل مع الباحثين والمبرمجين والمهتمين بالتقنية والذكاء الاصطناعي، وأرحب بفرص التعاون وتبادل الخبرات في المشاريع التقنية والبحثية."
+        }
+      ],
+      "content_en": [
+        {
+          "type": "paragraph",
+          "text": "I am Mr. Safa Mohammed, a researcher in artificial intelligence and an app developer. I explore modern technologies and use them to build innovative software solutions that serve people, education and business."
+        },
+        {
+          "type": "paragraph",
+          "text": "I believe that programming is more than writing code. It is a process of innovation that starts with understanding the problem and ends with a practical solution that makes life easier and creates real value."
+        },
+        {
+          "type": "heading",
+          "text": "Fields of interest"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Artificial intelligence and its applications.",
+            "Research and development in modern technologies.",
+            "Desktop and web application development.",
+            "Educational technologies and smart learning.",
+            "Software engineering and databases.",
+            "User interface and user experience design.",
+            "Digital transformation and business automation."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "My software projects"
+        },
+        {
+          "type": "paragraph",
+          "text": "I work on several projects, including Teacher Bag for teaching tools and materials, Office Bag for organising documents in offices and print centres, Anki Accounting for financial work, and Iraqi Smart University for smart university education."
+        },
+        {
+          "type": "heading",
+          "text": "My technology vision"
+        },
+        {
+          "type": "paragraph",
+          "text": "I aim to help build a more advanced digital future through smart, practical applications, and to use artificial intelligence to solve real-world challenges. I believe the best technology solutions combine innovation, simplicity and reliability, and put user needs first."
+        },
+        {
+          "type": "paragraph",
+          "text": "I am glad to connect with researchers, developers and people interested in technology and artificial intelligence. I welcome opportunities for cooperation and knowledge exchange in technical and research projects."
+        }
+      ],
+      "date": "2026-12-15",
+      "read_time_ar": "3 دقائق قراءة",
+      "read_time_en": "3 min read",
+      "tags_ar": ["نبذة", "الذكاء الاصطناعي", "تطوير التطبيقات"],
+      "tags_en": ["About", "AI", "App Development"],
+      "cover_image": "assets/images/posts/about-cover.jpg"
+    }
+  ]
+}

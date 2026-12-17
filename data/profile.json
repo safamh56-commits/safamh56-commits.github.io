@@ -1,0 +1,79 @@
+{
+  "name": {
+    "ar": "الأستاذ صفاء محمد",
+    "en": "Mr. Safa Mohammed"
+  },
+  "initials": {
+    "ar": "صم",
+    "en": "SM"
+  },
+  "role": {
+    "ar": "باحث في الذكاء الاصطناعي · مطور تطبيقات",
+    "en": "AI Researcher · Application Developer"
+  },
+  "tagline": {
+    "ar": "الذكاء الاصطناعي · تطبيقات التعليم والأعمال",
+    "en": "Artificial intelligence · Education & business apps"
+  },
+  "bio": {
+    "ar": "باحث في مجال الذكاء الاصطناعي ومطور تطبيقات، أستكشف التقنيات الحديثة وأحوّل الأفكار إلى حلول برمجية تخدم الإنسان والتعليم والأعمال.",
+    "en": "Researcher in artificial intelligence and app developer. I explore modern technologies and turn ideas into software solutions that serve people, education and business."
+  },
+  "email": "mr.safa.edu@gmail.com",
+  "formspree_endpoint": "",
+  "location": {
+    "ar": "العراق — بابل / بغداد",
+    "en": "Iraq — Babil / Baghdad"
+  },
+  "avatar": "assets/images/avatar.jpg",
+  "availability": {
+    "ar": "متاح للتعاون وتبادل الخبرات",
+    "en": "Open to collaboration and knowledge exchange"
+  },
+  "stats": [
+    {
+      "id": "years",
+      "value": "4",
+      "label": {
+        "ar": "مشاريع برمجية",
+        "en": "Software projects"
+      }
+    },
+    {
+      "id": "apps",
+      "value": "5",
+      "label": {
+        "ar": "شهادات شكر وتقدير",
+        "en": "Certificates of appreciation"
+      }
+    },
+    {
+      "id": "awards",
+      "value": "2",
+      "label": {
+        "ar": "دروع تميز وإبداع",
+        "en": "Excellence shields"
+      }
+    },
+    {
+      "id": "workshops",
+      "value": "5",
+      "label": {
+        "ar": "محاضرات وندوات تدريبية",
+        "en": "Lectures & training seminars"
+      }
+    }
+  ],
+  "social": {
+    "scholar": "",
+    "orcid": "",
+    "github": "",
+    "linkedin": "",
+    "youtube": "https://youtube.com/@mr-safa-code",
+    "instagram": "",
+    "tiktok": "",
+    "telegram": "https://t.me/mr_safa_code",
+    "telegram_channel": "https://t.me/tatbek6",
+    "website": ""
+  }
+}

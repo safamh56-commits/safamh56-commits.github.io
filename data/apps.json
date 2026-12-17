@@ -1,0 +1,111 @@
+{
+  "version": 2,
+  "items": [
+    {
+      "id": "teacher-bag",
+      "title_ar": "حقيبة المعلم",
+      "title_en": "Teacher Bag",
+      "description_ar": "تطبيق عربي متكامل صُمم ليكون رفيق المعلم اليومي في تنظيم عمله التربوي والإداري، ويجمع في مكان واحد أدوات عملية يحتاجها المعلم بشكل متكرر: إعداد الجداول المدرسية، وإنتاج شهادات التقدير، وكتابة الخطابات الرسمية، وتنظيم المستندات والملفات التعليمية. طوّره صفاء محمد ضمن فريق صُنّاع اعتباراً من عام 2026، بواجهة عربية أصيلة تعتمد مبدأ «العربية أولاً» في التصميم والتجربة.",
+      "description_en": "An integrated Arabic app designed to be the teacher’s daily companion for organising educational and administrative work. It brings repeated teacher tasks together in one place: school timetables, certificates of appreciation, official letters, and teaching documents and files. Developed by Safa Mohammed with the Sunna‘ (Maker) team from 2026, with an authentic Arabic interface built on an “Arabic first” principle.",
+      "version": "1.1.3",
+      "category_key": "educational",
+      "category_ar": "أدوات تعليمية",
+      "category_en": "Educational",
+      "icon": "assets/images/apps/teacher-bag-icon.jpg",
+      "screenshots": [
+        "assets/images/apps/teacher-bag-1.jpg",
+        "assets/images/apps/teacher-bag-2.jpg"
+      ],
+      "github_repo": "",
+      "download_url": "",
+      "file_size": "",
+      "install_steps_ar": [
+        "لم يُضف رابط التحميل بعد. تواصل معي عبر البريد الإلكتروني للحصول على نسخة من التطبيق."
+      ],
+      "install_steps_en": [
+        "The download link is not available yet. Contact me by email to get a copy of the app."
+      ],
+      "is_demo": false,
+      "downloads_fallback": null
+    },
+    {
+      "id": "office-bag",
+      "title_ar": "الحقيبة المكتبية",
+      "title_en": "Office Bag",
+      "description_ar": "الحقيبة المكتبية تطبيق عربي متكامل يجمع الأدوات المكتبية اليومية في مكان واحد، طوّره صفاء محمد ضمن فريق صُنّاع عام 2026، ليكون رفيقاً عملياً في تنظيم العمل المكتبي وإنتاج المستندات، بواجهة عربية أصيلة تدعم الاتجاه من اليمين إلى اليسار. يشمل تنظيم المستندات والصور، وتجهيز واستنساخ المستمسكات والوثائق الرسمية.",
+      "description_en": "Office Bag is an integrated Arabic app that brings everyday office tools together in one place. Developed by Safa Mohammed with the Sunna‘ (Maker) team in 2026, it is a practical companion for organising office work and producing documents, with an authentic Arabic interface that supports right-to-left layout. It includes organising documents and images, and preparing and copying official documents and IDs.",
+      "version": "",
+      "category_key": "desktop",
+      "category_ar": "برامج مكتبية",
+      "category_en": "Desktop",
+      "icon": "assets/images/apps/office-bag-icon.jpg",
+      "screenshots": [
+        "assets/images/apps/office-bag-1.jpg",
+        "assets/images/apps/office-bag-2.jpg"
+      ],
+      "github_repo": "",
+      "download_url": "",
+      "file_size": "",
+      "install_steps_ar": [
+        "لم يُضف رابط التحميل بعد. تواصل معي عبر البريد الإلكتروني للحصول على نسخة من التطبيق."
+      ],
+      "install_steps_en": [
+        "The download link is not available yet. Contact me by email to get a copy of the app."
+      ],
+      "is_demo": false,
+      "downloads_fallback": null
+    },
+    {
+      "id": "anki-accounting",
+      "title_ar": "أنكي المحاسبي",
+      "title_en": "Anki Accounting",
+      "description_ar": "نظام محاسبي وإداري محلي بالكامل يعمل دون الحاجة إلى اتصال بالإنترنت (100% Offline)، طوّره صفاء محمد وفريق صُنّاع عام 2026. صُمم خصيصاً لتلبية احتياجات الورش ومحلات الهواتف والصيانة ومراكز الخدمة والأنشطة التجارية التي تدير مخازن وقطع غيار وتفاصيل صيانة، ويشمل: إدارة أوامر الصيانة وأجور العمل، وإدارة المخزون وقطع الغيار، والفواتير والمبيعات السريعة، وحسابات العملاء والموردين، والتقارير المالية والأرباح.",
+      "description_en": "A fully local accounting and management system that works completely offline (100% Offline), developed by Safa Mohammed and the Sunna‘ (Maker) team in 2026. It is designed for workshops, phone and repair shops, service centres and businesses that manage stock, spare parts and repair details. It includes repair orders and labour costs, inventory and spare-parts management, fast invoicing and sales, customer and supplier accounts, and financial and profit reports.",
+      "version": "",
+      "category_key": "utilities",
+      "category_ar": "أدوات مساعدة",
+      "category_en": "Utilities",
+      "icon": "assets/images/apps/anki-icon.jpg",
+      "screenshots": [
+        "assets/images/apps/anki-1.jpg"
+      ],
+      "github_repo": "",
+      "download_url": "",
+      "file_size": "",
+      "install_steps_ar": [
+        "لم يُضف رابط التحميل بعد. تواصل معي عبر البريد الإلكتروني للحصول على نسخة من التطبيق."
+      ],
+      "install_steps_en": [
+        "The download link is not available yet. Contact me by email to get a copy of the app."
+      ],
+      "is_demo": false,
+      "downloads_fallback": null
+    },
+    {
+      "id": "iraqi-smart-university",
+      "title_ar": "الجامعة العراقية الذكية",
+      "title_en": "Iraqi Smart University",
+      "description_ar": "منصة أكاديمية متكاملة للطلبة العراقيين، طوّرها صفاء محمد لتكون مرجعاً ذكياً لإدارة وتحليل الدرجات الجامعية باستخدام الذكاء الاصطناعي المتقدم، وفق جميع الأنظمة الدراسية المعتمدة في الجامعات العراقية. تشمل حساب المعدل، وإدارة النتائج، ومساعداً ذكياً يعمل على مدار الساعة، وبأدوات مصممة لدعم الطالب العراقي بجميع مراحله الجامعية.",
+      "description_en": "An integrated academic platform for Iraqi students, developed by Safa Mohammed as a smart reference for managing and analysing university grades with advanced artificial intelligence, following all study systems approved in Iraqi universities. It includes GPA calculation, results management, and a smart assistant available around the clock, with tools designed to support Iraqi students at every university stage.",
+      "version": "",
+      "category_key": "educational",
+      "category_ar": "أدوات تعليمية",
+      "category_en": "Educational",
+      "icon": "assets/images/apps/iraqi-icon.jpg",
+      "screenshots": [
+        "assets/images/apps/iraqi-1.jpg"
+      ],
+      "github_repo": "",
+      "download_url": "",
+      "file_size": "",
+      "install_steps_ar": [
+        "لم يُضف رابط التحميل بعد. تواصل معي عبر البريد الإلكتروني للحصول على نسخة من التطبيق."
+      ],
+      "install_steps_en": [
+        "The download link is not available yet. Contact me by email to get a copy of the app."
+      ],
+      "is_demo": false,
+      "downloads_fallback": null
+    }
+  ]
+}

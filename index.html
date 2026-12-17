@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>الأستاذ صفاء محمد | باحث في الذكاء الاصطناعي ومطور تطبيقات</title>
+  <meta name="description" content="بورتفوليو شخصي: باحث في الذكاء الاصطناعي ومطور تطبيقات، مشاريع برمجية، شهادات شكر وتقدير، ودروع تميز وإبداع.">
+  <meta name="author" content="Mr. Safa Mohammed">
+  <meta name="theme-color" content="#FFFFFF">
+  <meta name="color-scheme" content="light">
+
+  <meta name="robots" content="index, follow">
+
+  <!-- Open Graph / Twitter -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="الأستاذ صفاء محمد | باحث في الذكاء الاصطناعي ومطور تطبيقات">
+  <meta property="og:title" content="الأستاذ صفاء محمد | باحث في الذكاء الاصطناعي ومطور تطبيقات">
+  <meta property="og:description" content="بورتفوليو شخصي: باحث في الذكاء الاصطناعي ومطور تطبيقات، مشاريع برمجية، شهادات شكر وتقدير، ودروع تميز وإبداع.">
+  <meta property="og:image" content="assets/images/logo.png">
+  <meta property="og:image:width" content="1024">
+  <meta property="og:image:height" content="1024">
+  <meta property="og:image:alt" content="غلاف بورتفوليو الأستاذ صفاء محمد">
+  <meta property="og:locale" content="ar_AR">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="الأستاذ صفاء محمد | باحث في الذكاء الاصطناعي ومطور تطبيقات">
+  <meta name="twitter:description" content="بورتفوليو شخصي: باحث في الذكاء الاصطناعي ومطور تطبيقات، مشاريع برمجية، شهادات شكر وتقدير، ودروع تميز وإبداع.">
+  <meta name="twitter:image" content="assets/images/logo.png">
+  <meta name="twitter:image:alt" content="غلاف بورتفوليو الأستاذ صفاء محمد">
+
+  <link rel="icon" href="assets/images/logo.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/images/logo.png">
+
+  <!-- Fonts: Cairo (AR) + Inter (EN) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- Non-render-blocking fonts: preload, then apply as stylesheet on load -->
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap">
+  </noscript>
+
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- Set language & direction before first paint (no flash) -->
+  <script>
+    (function () {
+      document.documentElement.classList.add('js');
+      try {
+        var saved = localStorage.getItem('portfolio.lang');
+        var lang = (saved === 'en' || saved === 'ar') ? saved : 'ar';
+        document.documentElement.lang = lang;
+        document.documentElement.dir = (lang === 'ar') ? 'rtl' : 'ltr';
+      } catch (e) { /* storage unavailable */ }
+    })();
+  </script>
+</head>
+
+<body>
+  <a class="skip-link" href="#main" data-i18n="a11y.skip">تجاوز إلى المحتوى الرئيسي</a>
+
+  <!-- ================= HEADER / NAVBAR ================= -->
+  <header class="site-header" id="siteHeader">
+    <div class="container header__inner">
+
+      <a class="brand" href="#home">
+        <span class="brand__mark" aria-hidden="true"><img src="assets/images/logo.png" alt="" width="44" height="44" decoding="async"></span>
+        <span class="brand__text">
+          <span class="brand__name" data-i18n="brand.name">الأستاذ صفاء محمد</span>
+          <span class="brand__role" data-i18n="brand.role">الذكاء الاصطناعي وتطوير التطبيقات</span>
+        </span>
+      </a>
+
+      <nav class="nav" id="primaryNav" aria-label="التنقل الرئيسي" data-i18n-aria="nav.aria">
+        <ul class="nav__list">
+          <li><a class="nav__link is-active" href="#home" data-i18n="nav.home">الرئيسية</a></li>
+          <li><a class="nav__link" href="#apps" data-i18n="nav.apps">التطبيقات</a></li>
+          <li><a class="nav__link" href="#achievements" data-i18n="nav.achievements">الشهادات والدروع</a></li>
+          <li><a class="nav__link" href="#posts" data-i18n="nav.posts">الورش والمنشورات</a></li>
+          <li><a class="nav__link" href="#contact" data-i18n="nav.contact">تواصل معي</a></li>
+        </ul>
+      </nav>
+
+      <div class="header__actions">
+        <button class="lang-toggle" id="langToggle" type="button" aria-label="التبديل إلى الإنجليزية" data-i18n-aria="lang.toggle">
+          <svg class="lang-toggle__icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"></path>
+          </svg>
+          <span class="lang-toggle__label" data-lang-label>EN</span>
+        </button>
+
+        <button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="primaryNav"
+                aria-label="فتح القائمة" data-i18n-aria="nav.menuOpen">
+          <span class="menu-toggle__bars" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </span>
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <main id="main">
+
+    <!-- ================= HERO ================= -->
+    <section class="hero" id="home">
+      <div class="hero__bg" aria-hidden="true"></div>
+
+      <div class="container hero__inner">
+
+        <div class="hero__content reveal">
+          <p class="eyebrow">
+            <span class="eyebrow__dot" aria-hidden="true"></span>
+            <span data-i18n="hero.badge">متاح للتعاون وتبادل الخبرات</span>
+          </p>
+
+          <h1 class="hero__title">
+            <span class="hero__greeting" data-i18n="hero.greeting">مرحباً، أنا</span>
+            <span class="hero__name" data-i18n="hero.name">الأستاذ صفاء محمد</span>
+          </h1>
+
+          <p class="hero__role" data-i18n="hero.title">باحث في الذكاء الاصطناعي · مطور تطبيقات</p>
+
+          <p class="hero__lead" data-i18n="hero.lead">
+            باحث في مجال الذكاء الاصطناعي ومطور تطبيقات، أستكشف التقنيات الحديثة وأحوّل الأفكار إلى حلول
+            برمجية مبتكرة تخدم الإنسان والتعليم والأعمال.
+          </p>
+
+          <div class="hero__actions">
+            <a class="btn btn--primary" href="#apps">
+              <span data-i18n="hero.ctaPrimary">اكتشف مشاريعي</span>
+              <svg class="btn__icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+                   stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14M13 6l6 6-6 6"></path>
+              </svg>
+            </a>
+            <a class="btn btn--ghost" href="#contact">
+              <svg class="btn__icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+                   stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 6h16v12H4z"></path>
+                <path d="m4 7 8 6 8-6"></path>
+              </svg>
+              <span data-i18n="hero.ctaSecondary">تواصل معي</span>
+            </a>
+          </div>
+
+          <ul class="stats" aria-label="أرقام سريعة" data-i18n-aria="hero.stats.aria">
+            <li class="stat">
+              <span class="stat__value" data-profile-stat="years">4</span>
+              <span class="stat__label" data-i18n="hero.stats.years">مشاريع برمجية</span>
+            </li>
+            <li class="stat">
+              <span class="stat__value" data-profile-stat="apps">5</span>
+              <span class="stat__label" data-i18n="hero.stats.apps">شهادات شكر وتقدير</span>
+            </li>
+            <li class="stat">
+              <span class="stat__value" data-profile-stat="awards">2</span>
+              <span class="stat__label" data-i18n="hero.stats.awards">دروع تميز وإبداع</span>
+            </li>
+            <li class="stat">
+              <span class="stat__value" data-profile-stat="workshops">5</span>
+              <span class="stat__label" data-i18n="hero.stats.workshops">محاضرات وندوات تدريبية</span>
+            </li>
+          </ul>
+
+          <ul class="social" aria-label="روابط التواصل" data-i18n-aria="hero.social.aria">
+            <li>
+              <a class="social__link" href="https://scholar.google.com/" target="_blank" rel="noopener noreferrer"
+                 data-social="scholar" aria-label="Google Scholar" data-i18n-aria="hero.social.scholar">
+                <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7"
+                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 4 2 9l10 5 10-5-10-5Z"></path>
+                  <path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"></path>
+                </svg>
+              </a>
+            </li>
+            <li>
+              <a class="social__link" href="https://github.com/" target="_blank" rel="noopener noreferrer"
+                 data-social="github" aria-label="GitHub" data-i18n-aria="hero.social.github">
+                <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true">
+                  <path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"></path>
+                </svg>
+              </a>
+            </li>
+            <li>
+              <a class="social__link" href="https://www.linkedin.com/" target="_blank" rel="noopener noreferrer"
+                 data-social="linkedin" aria-label="LinkedIn" data-i18n-aria="hero.social.linkedin">
+                <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true">
+                  <path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9h4v12H3zM10 9h3.8v1.7h.05c.53-.95 1.83-1.95 3.77-1.95 4.03 0 4.78 2.5 4.78 5.75V21h-4v-5.6c0-1.34-.03-3.06-1.9-3.06-1.9 0-2.2 1.45-2.2 2.96V21h-4z"></path>
+                </svg>
+              </a>
+            </li>
+            <li>
+              <a class="social__link" href="https://orcid.org/" target="_blank" rel="noopener noreferrer"
+                 data-social="orcid" aria-label="ORCID" data-i18n-aria="hero.social.orcid">
+                <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true">
+                  <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-2.1 4.6a1.15 1.15 0 1 1 0 2.3 1.15 1.15 0 0 1 0-2.3ZM8.8 9.7h2.1v8.1H8.8V9.7Zm4.3 0h3.1c2.3 0 3.6 1.4 3.6 4s-1.4 4.1-3.6 4.1h-3.1V9.7Zm2 1.7v4.7h1c1.3 0 1.9-.8 1.9-2.4 0-1.5-.6-2.3-1.9-2.3h-1Z"></path>
+                </svg>
+              </a>
+            </li>
+            <li>
+              <a class="social__link" href="https://youtube.com/@mr-safa-code" target="_blank" rel="noopener noreferrer"
+                 data-social="youtube" aria-label="YouTube" data-i18n-aria="hero.social.youtube">
+                <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true">
+                  <path d="M21.6 7.2a2.8 2.8 0 0 0-2-2C17.9 4.8 12 4.8 12 4.8s-5.9 0-7.6.4a2.8 2.8 0 0 0-2 2A29 29 0 0 0 2 12a29 29 0 0 0 .4 4.8 2.8 2.8 0 0 0 2 2c1.7.4 7.6.4 7.6.4s5.9 0 7.6-.4a2.8 2.8 0 0 0 2-2A29 29 0 0 0 22 12a29 29 0 0 0-.4-4.8ZM10 15.5v-7l6 3.5-6 3.5Z"></path>
+                </svg>
+              </a>
+            </li>
+            <li>
+              <a class="social__link" href="https://t.me/mr_safa_code" target="_blank" rel="noopener noreferrer"
+                 data-social="telegram" aria-label="Telegram" data-i18n-aria="hero.social.telegram">
+                <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true">
+                  <path d="M21.4 4.3a1 1 0 0 0-1-.2L2.9 11.4c-.8.3-.8 1.4 0 1.7l4.3 1.4 1.7 5.1c.2.7 1.1.9 1.6.4l2.3-2.3 4.4 3.2c.6.4 1.4.1 1.6-.6l3-14.9a1 1 0 0 0-.4-1.1ZM9.1 14.2l8-6.7-6.2 7.4-.2 3.1-1.6-3.8Z"></path>
+                </svg>
+              </a>
+            </li>
+            <li>
+              <a class="social__link" href="https://t.me/tatbek6" target="_blank" rel="noopener noreferrer"
+                 data-social="telegram_channel" aria-label="Suna'a Software Channel" data-i18n-aria="hero.social.telegram_channel">
+                <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true">
+                  <path d="M21.4 4.3a1 1 0 0 0-1-.2L2.9 11.4c-.8.3-.8 1.4 0 1.7l4.3 1.4 1.7 5.1c.2.7 1.1.9 1.6.4l2.3-2.3 4.4 3.2c.6.4 1.4.1 1.6-.6l3-14.9a1 1 0 0 0-.4-1.1ZM9.1 14.2l8-6.7-6.2 7.4-.2 3.1-1.6-3.8Z"></path>
+                </svg>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div class="hero__visual reveal">
+          <div class="portrait">
+            <img src="assets/images/avatar.jpg" width="1500" height="2000" decoding="async"
+                 alt="صورة شخصية للأستاذ صفاء محمد" data-i18n-alt="hero.portraitAlt">
+          </div>
+
+          <div class="hero__card">
+            <span class="hero__card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7"
+                   stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3 3 7.5 12 12l9-4.5L12 3Z"></path>
+                <path d="M6 10v4.5c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5V10"></path>
+              </svg>
+            </span>
+            <span class="hero__card-text">
+              <strong data-i18n="hero.cardTitle">باحث ومطور تطبيقات</strong>
+              <span data-i18n="hero.cardText">الذكاء الاصطناعي · تطبيقات عربية</span>
+            </span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ================= APPS ================= -->
+    <section class="section" id="apps">
+      <div class="container">
+        <header class="section__header reveal">
+          <p class="eyebrow"><span class="eyebrow__dot" aria-hidden="true"></span><span data-i18n="section.apps.eyebrow">التطبيقات</span></p>
+          <h2 class="section__title" data-i18n="section.apps.title">التطبيقات والبرامج</h2>
+          <p class="section__desc" data-i18n="section.apps.desc">تطبيقات وبرامج طوّرتها لخدمة التعليم وإدارة الأعمال وتنظيم العمل اليومي.</p>
+        </header>
+
+        <div class="apps-toolbar reveal">
+          <div class="filter-tabs" role="group" aria-label="تصفية التطبيقات حسب التصنيف" data-i18n-aria="apps.filter.aria">
+            <button class="filter-tab" type="button" data-filter="all" aria-pressed="true">
+              <span data-i18n="apps.filter.all">الكل</span>
+              <span class="filter-tab__count" data-count-for="all"></span>
+            </button>
+            <button class="filter-tab" type="button" data-filter="desktop" aria-pressed="false">
+              <span data-i18n="apps.filter.desktop">برامج مكتبية</span>
+              <span class="filter-tab__count" data-count-for="desktop"></span>
+            </button>
+            <button class="filter-tab" type="button" data-filter="educational" aria-pressed="false">
+              <span data-i18n="apps.filter.educational">أدوات تعليمية</span>
+              <span class="filter-tab__count" data-count-for="educational"></span>
+            </button>
+            <button class="filter-tab" type="button" data-filter="utilities" aria-pressed="false">
+              <span data-i18n="apps.filter.utilities">أدوات مساعدة</span>
+              <span class="filter-tab__count" data-count-for="utilities"></span>
+            </button>
+          </div>
+        </div>
+
+        <p class="sr-only" id="appsStatus" role="status" aria-live="polite"></p>
+
+        <div class="apps-grid-wrap reveal">
+          <div class="apps-grid" id="appsGrid" aria-busy="true"></div>
+
+          <div class="empty-state" id="appsEmpty" hidden>
+            <span class="empty-state__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"
+                   stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="14" rx="2"></rect>
+                <path d="M8 21h8M12 18v3"></path>
+              </svg>
+            </span>
+            <p data-i18n="apps.empty">لا توجد تطبيقات في هذا التصنيف حالياً.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ACHIEVEMENTS ================= -->
+    <section class="section section--soft" id="achievements">
+      <div class="container">
+        <header class="section__header reveal">
+          <p class="eyebrow"><span class="eyebrow__dot" aria-hidden="true"></span><span data-i18n="section.achievements.eyebrow">التقدير</span></p>
+          <h2 class="section__title" data-i18n="section.achievements.title">الشهادات والدروع والورش التدريبية</h2>
+          <p class="section__desc" data-i18n="section.achievements.desc">شهادات شكر وتقدير، ودروع تميز وإبداع توثّق المحاضرات والندوات والدورات التدريبية.</p>
+        </header>
+
+        <div class="ach-toolbar reveal">
+          <div class="filter-tabs" role="group" aria-label="تصفية الإنجازات حسب النوع" data-i18n-aria="ach.filter.aria">
+            <button class="filter-tab" type="button" data-ach-filter="all" aria-pressed="true">
+              <span data-i18n="ach.filter.all">الكل</span>
+              <span class="filter-tab__count" data-ach-count-for="all"></span>
+            </button>
+            <button class="filter-tab" type="button" data-ach-filter="certificate" aria-pressed="false">
+              <span data-i18n="ach.filter.certificate">الشهادات</span>
+              <span class="filter-tab__count" data-ach-count-for="certificate"></span>
+            </button>
+            <button class="filter-tab" type="button" data-ach-filter="shield" aria-pressed="false">
+              <span data-i18n="ach.filter.shield">الدروع والتكريمات</span>
+              <span class="filter-tab__count" data-ach-count-for="shield"></span>
+            </button>
+            <button class="filter-tab" type="button" data-ach-filter="workshop" aria-pressed="false">
+              <span data-i18n="ach.filter.workshop">الورش التدريبية</span>
+              <span class="filter-tab__count" data-ach-count-for="workshop"></span>
+            </button>
+          </div>
+        </div>
+
+        <p class="sr-only" id="achStatus" role="status" aria-live="polite"></p>
+
+        <div class="ach-grid-wrap reveal">
+          <div class="ach-grid" id="achGrid" aria-busy="true"></div>
+
+          <div class="empty-state" id="achEmpty" hidden>
+            <span class="empty-state__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"
+                   stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="9" r="5.5"></circle>
+                <path d="m8.5 13.5-1.5 7 5-2.5 5 2.5-1.5-7"></path>
+              </svg>
+            </span>
+            <p data-i18n="ach.empty">لا توجد عناصر في هذا التصنيف حالياً.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= POSTS ================= -->
+    <section class="section" id="posts">
+      <div class="container">
+        <header class="section__header reveal">
+          <p class="eyebrow"><span class="eyebrow__dot" aria-hidden="true"></span><span data-i18n="section.posts.eyebrow">المعرفة</span></p>
+          <h2 class="section__title" data-i18n="section.posts.title">الورش والمنشورات</h2>
+          <p class="section__desc" data-i18n="section.posts.desc">نبذة تعريفية ومقالات قصيرة عن الذكاء الاصطناعي وتطوير التطبيقات.</p>
+        </header>
+
+        <div class="posts-toolbar reveal">
+          <div class="posts-search">
+            <label class="sr-only" for="postSearch" data-i18n="posts.search.label">ابحث في المنشورات</label>
+            <span class="posts-search__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8"
+                   stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="7"></circle>
+                <path d="m20 20-3.5-3.5"></path>
+              </svg>
+            </span>
+            <input class="posts-search__input" id="postSearch" type="search" autocomplete="off" spellcheck="false"
+                   placeholder="ابحث في العناوين والملخصات…" data-i18n-placeholder="posts.search.placeholder">
+            <button class="posts-search__clear" id="postSearchClear" type="button" hidden
+                    aria-label="مسح البحث" data-i18n-aria="posts.search.clear">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"
+                   stroke-linecap="round" aria-hidden="true">
+                <path d="M6 6l12 12M18 6 6 18"></path>
+              </svg>
+            </button>
+          </div>
+
+          <div class="filter-tabs posts-tags" id="postTags" role="group"
+               aria-label="تصفية المنشورات حسب الوسم" data-i18n-aria="posts.tags.aria">
+            <button class="filter-tab" type="button" data-post-tag="all" aria-pressed="true">
+              <span data-i18n="posts.filter.all">الكل</span>
+            </button>
+          </div>
+        </div>
+
+        <p class="posts-status" id="postsStatus" role="status" aria-live="polite" aria-atomic="true"></p>
+
+        <div class="posts-grid-wrap reveal">
+          <div class="posts-grid" id="postsGrid" aria-busy="true"></div>
+
+          <div class="empty-state" id="postsEmpty" hidden>
+            <span class="empty-state__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"
+                   stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 4h9l5 5v11H5z"></path>
+                <path d="M14 4v5h5"></path>
+                <circle cx="10.5" cy="14" r="2.5"></circle>
+                <path d="m12.5 16 2 2"></path>
+              </svg>
+            </span>
+            <p data-i18n="posts.empty">لا توجد منشورات مطابقة.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= CONTACT ================= -->
+    <section class="section section--soft" id="contact">
+      <div class="container">
+        <header class="section__header reveal">
+          <p class="eyebrow"><span class="eyebrow__dot" aria-hidden="true"></span><span data-i18n="section.contact.eyebrow">تواصل</span></p>
+          <h2 class="section__title" data-i18n="section.contact.title">لنتحدث</h2>
+          <p class="section__desc" data-i18n="section.contact.desc">أرحب بفرص التعاون وتبادل الخبرات في المشاريع التقنية والبحثية.</p>
+        </header>
+
+        <div class="contact-grid reveal">
+
+          <!-- Direct contact card -->
+          <aside class="contact-card" aria-labelledby="contactInfoTitle">
+            <h3 class="contact-card__title" id="contactInfoTitle" data-i18n="contact.info.title">معلومات التواصل المباشر</h3>
+
+            <div class="contact-email">
+              <span class="contact-email__label" data-i18n="contact.email.label">البريد الإلكتروني</span>
+              <a class="contact-email__value" href="mailto:mr.safa.edu@gmail.com" dir="ltr"
+                 data-email-link data-profile-email>mr.safa.edu@gmail.com</a>
+
+              <button class="btn btn--ghost btn--sm contact-email__copy" id="emailCopyBtn" type="button">
+                <svg class="contact-email__icon contact-email__icon--copy" viewBox="0 0 24 24" width="16" height="16"
+                     fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+                     aria-hidden="true">
+                  <rect x="9" y="9" width="11" height="11" rx="2"></rect>
+                  <path d="M15 5.5A1.5 1.5 0 0 0 13.5 4H5.5A1.5 1.5 0 0 0 4 5.5v8A1.5 1.5 0 0 0 5.5 15"></path>
+                </svg>
+                <svg class="contact-email__icon contact-email__icon--check" viewBox="0 0 24 24" width="16" height="16"
+                     fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                     aria-hidden="true">
+                  <path d="m5 12 5 5 9-10"></path>
+                </svg>
+                <span class="contact-email__copy-label" data-i18n="contact.copy">نسخ البريد</span>
+              </button>
+
+              <p class="contact-email__status" id="emailCopyStatus" role="status" aria-live="polite" aria-atomic="true"></p>
+            </div>
+
+            <dl class="contact-facts">
+              <div class="contact-fact">
+                <dt data-i18n="contact.location.label">الموقع</dt>
+                <dd data-profile-location>العراق — بابل / بغداد</dd>
+              </div>
+              <div class="contact-fact">
+                <dt data-i18n="contact.availability.label">الحالة</dt>
+                <dd data-profile-availability>متاح للتعاون وتبادل الخبرات</dd>
+              </div>
+            </dl>
+
+            <div class="contact-social">
+              <h4 class="contact-social__title" data-i18n="contact.social.title">المنصات</h4>
+              <ul class="contact-social__list" id="contactSocial"
+                  aria-label="روابط المنصات" data-i18n-aria="contact.social.aria"></ul>
+            </div>
+          </aside>
+
+          <!-- Quick contact form -->
+          <form class="contact-form" id="contactForm" novalidate>
+            <h3 class="contact-form__title" data-i18n="contact.form.title">أرسل رسالة سريعة</h3>
+            <p class="contact-form__hint" data-i18n="contact.form.hint">الحقول المعلّمة بـ * مطلوبة.</p>
+
+            <div class="field">
+              <label class="field__label" for="cfName">
+                <span data-i18n="contact.form.name">الاسم</span>
+                <span class="field__req" aria-hidden="true">*</span>
+              </label>
+              <input class="field__input" id="cfName" name="name" type="text" autocomplete="name"
+                     required aria-describedby="cfNameError">
+              <p class="field__error" id="cfNameError" data-error-for="name"></p>
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="cfEmail">
+                <span data-i18n="contact.form.email">البريد الإلكتروني</span>
+                <span class="field__req" aria-hidden="true">*</span>
+              </label>
+              <input class="field__input" id="cfEmail" name="email" type="email" autocomplete="email"
+                     dir="ltr" required aria-describedby="cfEmailError">
+              <p class="field__error" id="cfEmailError" data-error-for="email"></p>
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="cfSubject">
+                <span data-i18n="contact.form.subject">الموضوع</span>
+                <span class="field__req" aria-hidden="true">*</span>
+              </label>
+              <input class="field__input" id="cfSubject" name="subject" type="text"
+                     required aria-describedby="cfSubjectError">
+              <p class="field__error" id="cfSubjectError" data-error-for="subject"></p>
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="cfMessage">
+                <span data-i18n="contact.form.message">الرسالة</span>
+                <span class="field__req" aria-hidden="true">*</span>
+              </label>
+              <textarea class="field__input field__input--area" id="cfMessage" name="message" rows="5"
+                        required aria-describedby="cfMessageError"></textarea>
+              <p class="field__error" id="cfMessageError" data-error-for="message"></p>
+            </div>
+
+            <button class="btn btn--primary contact-form__submit" id="cfSubmit" type="submit">
+              <svg class="contact-form__send" viewBox="0 0 24 24" width="17" height="17" fill="none"
+                   stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+                   aria-hidden="true">
+                <path d="M21 3 10.5 13.5"></path>
+                <path d="M21 3l-6.5 18-4-8-8-4L21 3Z"></path>
+              </svg>
+              <span class="contact-form__submit-label" data-i18n="contact.form.submit">إرسال الرسالة</span>
+            </button>
+
+            <p class="contact-form__note" id="cfNote" data-i18n="contact.form.mailtoNote">
+              يفتح هذا النموذج تطبيق البريد لديك مع تعبئة الرسالة تلقائياً.
+            </p>
+            <p class="contact-form__status" id="cfStatus" role="status" aria-live="polite" aria-atomic="true"></p>
+          </form>
+
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================= APP CARD TEMPLATE ================= -->
+  <template id="appCardTemplate">
+    <article class="app-card">
+      <div class="app-card__top">
+        <span class="app-card__icon">
+          <img src="assets/images/apps/teacher-bag-icon.jpg" alt="" width="64" height="64" loading="lazy" decoding="async">
+        </span>
+        <span class="app-card__chips">
+          <span class="chip chip--accent app-card__category"></span>
+          <span class="chip chip--version app-card__version"></span>
+        </span>
+      </div>
+
+      <h3 class="app-card__title"></h3>
+      <p class="app-card__desc"></p>
+
+      <div class="app-card__meta">
+        <span class="app-card__size">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="13" width="18" height="7" rx="2"></rect>
+            <path d="M5.8 13 8.2 5h7.6l2.4 8"></path>
+            <circle cx="7.6" cy="16.5" r="1.1" fill="currentColor" stroke="none"></circle>
+          </svg>
+          <span class="app-card__size-value"></span>
+        </span>
+
+        <span class="app-downloads" hidden>
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 4.5v9"></path>
+            <path d="m8 10 4 4 4-4"></path>
+            <path d="M6 19h12"></path>
+          </svg>
+          <span class="app-downloads__value"></span>
+          <span class="app-downloads__label"></span>
+        </span>
+      </div>
+
+      <div class="app-card__actions">
+        <a class="btn btn--primary btn--sm app-card__download" href="#" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 4.5v9"></path>
+            <path d="m8 10 4 4 4-4"></path>
+            <path d="M6 19h12"></path>
+          </svg>
+          <span class="app-card__download-label"></span>
+        </a>
+        <button class="btn btn--ghost btn--sm app-card__details" type="button" aria-haspopup="dialog" aria-controls="appModal">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M12 11v5.5"></path>
+            <circle cx="12" cy="7.8" r="1" fill="currentColor" stroke="none"></circle>
+          </svg>
+          <span class="app-card__details-label"></span>
+        </button>
+      </div>
+    </article>
+  </template>
+
+  <!-- ================= APP DETAILS MODAL ================= -->
+  <div class="modal" id="appModal" hidden>
+    <button class="modal__backdrop" type="button" tabindex="-1" aria-hidden="true" data-modal-close></button>
+
+    <div class="modal__dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalDesc">
+      <button class="modal__close" type="button" data-modal-close
+              aria-label="إغلاق نافذة التفاصيل" data-i18n-aria="apps.modal.close">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18"></path>
+        </svg>
+      </button>
+
+      <div class="modal__scroll">
+        <header class="modal__head">
+          <span class="modal__icon">
+            <img id="modalIcon" src="assets/images/apps/teacher-bag-icon.jpg" alt="" width="76" height="76" loading="lazy" decoding="async">
+          </span>
+          <div class="modal__head-text">
+            <span class="chip chip--accent" id="modalCategory"></span>
+            <h2 class="modal__title" id="modalTitle"></h2>
+            <p class="modal__desc" id="modalDesc"></p>
+          </div>
+        </header>
+
+        <section class="modal__gallery" aria-label="لقطات شاشة التطبيق" data-i18n-aria="apps.modal.galleryAria">
+          <div class="modal__stage">
+            <img id="modalImage" src="assets/images/apps/teacher-bag-1.jpg" alt="" width="1200" height="750" loading="lazy" decoding="async">
+          </div>
+          <div class="modal__thumbs" id="modalThumbs" role="group"
+               aria-label="لقطات شاشة التطبيق" data-i18n-aria="apps.modal.galleryAria"></div>
+        </section>
+
+        <div class="modal__body">
+          <section class="modal__section">
+            <h3 class="modal__heading" data-i18n="apps.modal.install">خطوات التثبيت</h3>
+            <ol class="install-steps" id="modalSteps"></ol>
+          </section>
+
+          <aside class="modal__aside">
+            <dl class="modal__facts">
+              <div class="modal__fact">
+                <dt data-i18n="apps.version">الإصدار</dt>
+                <dd id="modalVersionFact"></dd>
+              </div>
+              <div class="modal__fact">
+                <dt data-i18n="apps.size">الحجم</dt>
+                <dd id="modalSizeFact"></dd>
+              </div>
+              <div class="modal__fact">
+                <dt data-i18n="apps.downloadsLabel">التحميلات</dt>
+                <dd id="modalDownloadsFact"></dd>
+              </div>
+            </dl>
+
+            <a class="btn btn--primary modal__cta" id="modalDownload" href="#" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9"
+                   stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 4.5v9"></path>
+                <path d="m8 10 4 4 4-4"></path>
+                <path d="M6 19h12"></path>
+              </svg>
+              <span data-i18n="apps.download">تحميل مباشر</span>
+            </a>
+
+            <a class="modal__repo" id="modalRepo" href="#" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+                <path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"></path>
+              </svg>
+              <span class="sr-only" data-i18n="apps.modal.repo">عرض المستودع على GitHub</span>
+              <span class="modal__repo-name" id="modalRepoName" dir="ltr"></span>
+            </a>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= ACHIEVEMENT CARD TEMPLATE ================= -->
+  <template id="achCardTemplate">
+    <article class="ach-card">
+      <div class="ach-card__media">
+        <img src="assets/images/cert-1.jpg" alt="" width="1200" height="800" loading="lazy" decoding="async">
+        <span class="ach-type ach-card__type"></span>
+        <span class="ach-card__zoom" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9"
+               stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"></path>
+          </svg>
+        </span>
+      </div>
+
+      <div class="ach-card__body">
+        <h3 class="ach-card__title"></h3>
+        <p class="ach-card__issuer">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 20V9l8-4 8 4v11"></path>
+            <path d="M9 20v-5h6v5"></path>
+            <path d="M3 20h18"></path>
+          </svg>
+          <span class="ach-card__issuer-value"></span>
+        </p>
+        <p class="ach-card__role"></p>
+
+        <div class="ach-card__meta">
+          <time class="ach-card__date">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3.5" y="5" width="17" height="15" rx="3"></rect>
+              <path d="M8 3.5v4M16 3.5v4M3.5 10h17"></path>
+            </svg>
+            <span class="ach-card__date-value"></span>
+          </time>
+        </div>
+      </div>
+
+      <button class="ach-card__open" type="button" aria-haspopup="dialog" aria-controls="achievementModal">
+        <span class="sr-only" data-i18n="ach.open">عرض تفاصيل</span>
+      </button>
+    </article>
+  </template>
+
+  <!-- ================= ACHIEVEMENT LIGHTBOX ================= -->
+  <div class="modal lightbox" id="achievementModal" hidden>
+    <button class="modal__backdrop" type="button" tabindex="-1" aria-hidden="true" data-ach-close></button>
+
+    <div class="modal__dialog lightbox__dialog" role="dialog" aria-modal="true"
+         aria-labelledby="achModalTitle" aria-describedby="achModalDesc">
+      <button class="modal__close" type="button" data-ach-close
+              aria-label="إغلاق نافذة المعاينة" data-i18n-aria="ach.modal.close">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18"></path>
+        </svg>
+      </button>
+
+      <div class="lightbox__scroll">
+        <div class="lightbox__grid">
+          <figure class="lightbox__media">
+            <img id="achModalImage" src="assets/images/cert-1.jpg" alt=""
+                 width="1200" height="800" loading="lazy" decoding="async">
+          </figure>
+
+          <div class="lightbox__content">
+            <span class="ach-type" id="achModalType"></span>
+            <h2 class="lightbox__title" id="achModalTitle"></h2>
+            <p class="lightbox__desc" id="achModalDesc"></p>
+
+            <dl class="modal__facts lightbox__facts">
+              <div class="modal__fact">
+                <dt data-i18n="ach.issuerLabel">الجهة</dt>
+                <dd id="achModalIssuer"></dd>
+              </div>
+              <div class="modal__fact">
+                <dt data-i18n="ach.roleLabel">الدور</dt>
+                <dd id="achModalRole"></dd>
+              </div>
+              <div class="modal__fact">
+                <dt data-i18n="ach.dateLabel">التاريخ</dt>
+                <dd><time id="achModalDate"></time></dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </div>
+
+      <footer class="lightbox__nav" role="group" aria-label="التنقل بين العناصر" data-i18n-aria="ach.modal.nav">
+        <button class="lightbox__arrow" id="achPrev" type="button"
+                aria-label="العنصر السابق" data-i18n-aria="ach.prev">
+          <svg class="icon--directional" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor"
+               stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 18l-6-6 6-6"></path>
+          </svg>
+          <span data-i18n="ach.prev">السابق</span>
+        </button>
+        <p class="lightbox__counter" id="achCounter" aria-live="polite" aria-atomic="true"></p>
+        <button class="lightbox__arrow" id="achNext" type="button"
+                aria-label="العنصر التالي" data-i18n-aria="ach.next">
+          <span data-i18n="ach.next">التالي</span>
+          <svg class="icon--directional" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor"
+               stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 18l6-6-6-6"></path>
+          </svg>
+        </button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ================= POST CARD TEMPLATE ================= -->
+  <template id="postCardTemplate">
+    <article class="post-card">
+      <div class="post-card__media">
+        <img src="assets/images/posts/about-cover.jpg" alt="" width="1200" height="750" loading="lazy" decoding="async">
+      </div>
+
+      <div class="post-card__body">
+        <div class="post-card__tags"></div>
+        <h3 class="post-card__title"></h3>
+        <p class="post-card__summary"></p>
+
+        <div class="post-card__meta">
+          <time class="post-card__date">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3.5" y="5" width="17" height="15" rx="3"></rect>
+              <path d="M8 3.5v4M16 3.5v4M3.5 10h17"></path>
+            </svg>
+            <span class="post-card__date-value"></span>
+          </time>
+          <span class="post-card__readtime">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M12 7.5V12l3 2"></path>
+            </svg>
+            <span class="post-card__readtime-value"></span>
+          </span>
+        </div>
+
+        <button class="btn btn--primary btn--sm post-card__read" type="button" aria-haspopup="dialog" aria-controls="postModal">
+          <span class="post-card__read-label"></span>
+          <svg class="btn__icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+               stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14M13 6l6 6-6 6"></path>
+          </svg>
+        </button>
+      </div>
+    </article>
+  </template>
+
+  <!-- ================= ARTICLE READER MODAL ================= -->
+  <div class="modal reader" id="postModal" hidden>
+    <button class="modal__backdrop" type="button" tabindex="-1" aria-hidden="true" data-post-close></button>
+
+    <div class="modal__dialog reader__dialog" role="dialog" aria-modal="true"
+         aria-labelledby="postModalTitle" aria-describedby="postModalSummary">
+      <button class="modal__close" type="button" data-post-close
+              aria-label="إغلاق نافذة القراءة" data-i18n-aria="posts.modal.close">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18"></path>
+        </svg>
+      </button>
+
+      <div class="reader__scroll" id="postReaderScroll" tabindex="0" role="region"
+           aria-label="نص المقال" data-i18n-aria="posts.modal.readerAria">
+        <article class="reader__article">
+          <figure class="reader__cover">
+            <img id="postModalCover" src="assets/images/posts/about-cover.jpg" alt=""
+                 width="1200" height="750" loading="lazy" decoding="async">
+          </figure>
+
+          <header class="reader__header">
+            <div class="reader__tags" id="postModalTags"></div>
+            <h2 class="reader__title" id="postModalTitle"></h2>
+            <p class="reader__summary" id="postModalSummary"></p>
+            <div class="reader__meta">
+              <time id="postModalDate"></time>
+              <span class="reader__meta-sep" aria-hidden="true">·</span>
+              <span id="postModalReadTime"></span>
+            </div>
+          </header>
+
+          <div class="reader__body" id="postModalBody"></div>
+        </article>
+      </div>
+
+      <footer class="reader__footer">
+        <button class="btn btn--ghost btn--sm reader__copy" id="postCopyBtn" type="button">
+          <svg class="reader__copy-icon reader__copy-icon--link" viewBox="0 0 24 24" width="16" height="16" fill="none"
+               stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1.5 1.5"></path>
+            <path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1.5-1.5"></path>
+          </svg>
+          <svg class="reader__copy-icon reader__copy-icon--check" viewBox="0 0 24 24" width="16" height="16" fill="none"
+               stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m5 12 5 5 9-10"></path>
+          </svg>
+          <span class="reader__copy-label" data-i18n="posts.modal.copy">نسخ رابط المقال</span>
+        </button>
+        <p class="reader__copy-status" id="postCopyStatus" role="status" aria-live="polite" aria-atomic="true"></p>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="site-footer">
+    <div class="container footer__inner">
+
+      <div class="footer__brand-col">
+        <p class="footer__brand">
+          <span class="footer__mark" aria-hidden="true"><img src="assets/images/logo.png" alt="" width="28" height="28" decoding="async"></span>
+          <span data-i18n="brand.name" data-profile-name>الأستاذ صفاء محمد</span>
+        </p>
+        <p class="footer__tagline" data-i18n="footer.tagline">بورتفوليو شخصي · الذكاء الاصطناعي وتطوير التطبيقات</p>
+      </div>
+
+      <nav class="footer__nav" aria-label="روابط سريعة" data-i18n-aria="footer.nav.aria">
+        <ul class="footer__links">
+          <li><a href="#home" data-i18n="nav.home">الرئيسية</a></li>
+          <li><a href="#apps" data-i18n="nav.apps">التطبيقات</a></li>
+          <li><a href="#achievements" data-i18n="nav.achievements">الشهادات والدروع</a></li>
+          <li><a href="#posts" data-i18n="nav.posts">الورش والمنشورات</a></li>
+          <li><a href="#contact" data-i18n="nav.contact">تواصل معي</a></li>
+        </ul>
+      </nav>
+
+      <button class="footer__top" id="backToTop" type="button">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 19V5"></path>
+          <path d="m6 11 6-6 6 6"></path>
+        </svg>
+        <span data-i18n="footer.top">العودة للأعلى</span>
+      </button>
+    </div>
+
+    <div class="container footer__bottom">
+      <p class="footer__meta">
+        <span>&copy; <span data-year>2026</span></span>
+        <span class="footer__sep" aria-hidden="true">·</span>
+        <span data-i18n="footer.rights">جميع الحقوق محفوظة للأستاذ صفاء محمد.</span>
+      </p>
+    </div>
+  </footer>
+
+  <script src="js/i18n.js" defer></script>
+  <script src="js/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,2369 @@
+/* =========================================================
+   app.js — UI behaviour
+   Navbar · mobile menu · scroll spy · reveals · data hydration
+   Vanilla ES5+/ES2015, no dependencies.
+   ========================================================= */
+(function () {
+  'use strict';
+
+  var doc = document;
+  var root = doc.documentElement;
+
+  /* =======================================================
+     1. Header shadow on scroll
+     ======================================================= */
+  var header = doc.getElementById('siteHeader');
+  var ticking = false;
+
+  function onScroll() {
+    if (ticking) return;
+    ticking = true;
+    window.requestAnimationFrame(function () {
+      var scrolled = window.scrollY > 8;
+      if (header) header.classList.toggle('is-scrolled', scrolled);
+
+      /* At the very bottom the short last section may never enter the spy band */
+      if (sections && sections.length) {
+        var atBottom = window.innerHeight + window.scrollY >=
+          (doc.documentElement.scrollHeight - 4);
+        if (atBottom) setActive(sections[sections.length - 1].id);
+      }
+
+      ticking = false;
+    });
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  /* =======================================================
+     2. Mobile menu
+     ======================================================= */
+  var menuToggle = doc.getElementById('menuToggle');
+  var nav = doc.getElementById('primaryNav');
+
+  function setMenu(open) {
+    if (!nav || !menuToggle) return;
+    nav.classList.toggle('is-open', open);
+    menuToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+
+    var key = open ? 'nav.menuClose' : 'nav.menuOpen';
+    menuToggle.setAttribute('data-i18n-aria', key);
+    if (window.I18N) menuToggle.setAttribute('aria-label', window.I18N.t(key, window.I18N.getLanguage()));
+  }
+
+  function closeMenu(returnFocus) {
+    if (!nav || !nav.classList.contains('is-open')) return;
+    setMenu(false);
+    if (returnFocus && menuToggle) menuToggle.focus();
+  }
+
+  if (menuToggle && nav) {
+    menuToggle.addEventListener('click', function () {
+      setMenu(!nav.classList.contains('is-open'));
+    });
+
+    /* Close after choosing a destination */
+    nav.addEventListener('click', function (event) {
+      if (event.target.closest('a')) closeMenu(false);
+    });
+
+    /* Close on outside click */
+    doc.addEventListener('click', function (event) {
+      if (!nav.classList.contains('is-open')) return;
+      if (nav.contains(event.target) || menuToggle.contains(event.target)) return;
+      closeMenu(false);
+    });
+
+    /* Close on Escape */
+    doc.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' || event.key === 'Esc') closeMenu(true);
+    });
+
+    /* Reset state when leaving mobile layout */
+    var mq = window.matchMedia('(min-width: 901px)');
+    var onChange = function (e) {
+      if (e.matches) {
+        nav.classList.remove('is-open');
+        menuToggle.setAttribute('aria-expanded', 'false');
+      }
+    };
+    if (mq.addEventListener) mq.addEventListener('change', onChange);
+    else if (mq.addListener) mq.addListener(onChange);
+  }
+
+  /* =======================================================
+     3. Language toggle
+     ======================================================= */
+  var langToggle = doc.getElementById('langToggle');
+  if (langToggle && window.I18N) {
+    langToggle.addEventListener('click', function () {
+      window.I18N.toggleLanguage();
+      closeMenu(false);
+    });
+  }
+
+  /* =======================================================
+     4. Active link (scroll spy)
+     ======================================================= */
+  var navLinks = Array.prototype.slice.call(doc.querySelectorAll('.nav__link'));
+  var sections = navLinks
+    .map(function (link) {
+      var id = link.getAttribute('href');
+      return id && id.charAt(0) === '#' ? doc.querySelector(id) : null;
+    })
+    .filter(Boolean);
+
+  function setActive(id) {
+    navLinks.forEach(function (link) {
+      var isActive = link.getAttribute('href') === '#' + id;
+      link.classList.toggle('is-active', isActive);
+      if (isActive) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    });
+  }
+
+  if ('IntersectionObserver' in window && sections.length) {
+    var visible = new Map();
+
+    var spy = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) visible.set(entry.target.id, entry.intersectionRatio);
+        else visible.delete(entry.target.id);
+      });
+
+      var currentId = null;
+      sections.forEach(function (section) {
+        if (currentId === null && visible.has(section.id)) currentId = section.id;
+      });
+      if (currentId) setActive(currentId);
+    }, {
+      rootMargin: '-45% 0px -45% 0px',
+      threshold: [0, 0.25, 0.5, 1]
+    });
+
+    sections.forEach(function (section) { spy.observe(section); });
+  }
+
+  /* =======================================================
+     5. Reveal on scroll
+     ======================================================= */
+  var revealItems = doc.querySelectorAll('.reveal');
+
+  if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    var revealObserver = new IntersectionObserver(function (entries, observer) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('is-visible');
+        observer.unobserve(entry.target);
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -6% 0px' });
+
+    Array.prototype.forEach.call(revealItems, function (item) {
+      revealObserver.observe(item);
+    });
+  } else {
+    Array.prototype.forEach.call(revealItems, function (item) {
+      item.classList.add('is-visible');
+    });
+  }
+
+  /* =======================================================
+     6. Hydrate from data/profile.json (graceful fallback)
+     ======================================================= */
+
+  /* Offline / file:// fallback. Mirrors data/profile.json — keep in sync. */
+  var PROFILE_FALLBACK = {
+    "name": {
+      "ar": "الأستاذ صفاء محمد",
+      "en": "Mr. Safa Mohammed"
+    },
+    "email": "mr.safa.edu@gmail.com",
+    "formspree_endpoint": "",
+    "location": {
+      "ar": "العراق — بابل / بغداد",
+      "en": "Iraq — Babil / Baghdad"
+    },
+    "availability": {
+      "ar": "متاح للتعاون وتبادل الخبرات",
+      "en": "Open to collaboration and knowledge exchange"
+    },
+    "avatar": "assets/images/avatar.jpg",
+    "stats": [
+      {
+        "id": "years",
+        "value": "4"
+      },
+      {
+        "id": "apps",
+        "value": "5"
+      },
+      {
+        "id": "awards",
+        "value": "2"
+      },
+      {
+        "id": "workshops",
+        "value": "5"
+      }
+    ],
+    "social": {
+      "scholar": "",
+      "orcid": "",
+      "github": "",
+      "linkedin": "",
+      "youtube": "https://youtube.com/@mr-safa-code",
+      "instagram": "",
+      "tiktok": "",
+      "telegram": "https://t.me/mr_safa_code",
+      "telegram_channel": "https://t.me/tatbek6",
+      "website": ""
+    }
+  };
+
+  var profileState = { data: null };
+  var contactEndpoint = '';
+
+  function localized(value) {
+    if (!value) return '';
+    if (typeof value === 'string') return value;
+    return value[appLang()] || value.ar || value.en || '';
+  }
+
+  function applyProfileTexts() {
+    var profile = profileState.data;
+    if (!profile) return;
+
+    var name = localized(profile.name);
+    if (name) {
+      Array.prototype.forEach.call(doc.querySelectorAll('[data-profile-name]'), function (node) {
+        node.textContent = name;
+      });
+    }
+
+    var location = localized(profile.location);
+    if (location) {
+      Array.prototype.forEach.call(doc.querySelectorAll('[data-profile-location]'), function (node) {
+        node.textContent = location;
+      });
+    }
+
+    var availability = localized(profile.availability);
+    if (availability) {
+      Array.prototype.forEach.call(doc.querySelectorAll('[data-profile-availability]'), function (node) {
+        node.textContent = availability;
+      });
+    }
+  }
+
+  function applyProfile(profile) {
+    if (!profile) return;
+    profileState.data = profile;
+
+    var stats = Array.isArray(profile.stats) ? profile.stats : [];
+    stats.forEach(function (stat) {
+      if (!stat || !stat.id) return;
+      var node = doc.querySelector('[data-profile-stat="' + stat.id + '"]');
+      if (node && stat.value !== undefined && stat.value !== null) {
+        node.textContent = String(stat.value);
+      }
+    });
+
+    if (profile.email) {
+      var emailLinks = doc.querySelectorAll('[data-email-link]');
+      Array.prototype.forEach.call(emailLinks, function (link) {
+        link.setAttribute('href', 'mailto:' + profile.email);
+      });
+      var emailNodes = doc.querySelectorAll('[data-profile-email]');
+      Array.prototype.forEach.call(emailNodes, function (node) {
+        node.textContent = profile.email;
+      });
+    }
+
+    /* Empty platform values hide their link instead of leaving a dead icon. */
+    if (profile.social && typeof profile.social === 'object') {
+      Object.keys(profile.social).forEach(function (key) {
+        var url = profile.social[key];
+        var link = doc.querySelector('[data-social="' + key + '"]');
+        if (!link) return;
+
+        if (!url) {
+          var item = link.closest('li');
+          if (item) item.hidden = true;
+          return;
+        }
+
+        link.setAttribute('href', url);
+        var item2 = link.closest('li');
+        if (item2) item2.hidden = false;
+      });
+    }
+
+    var avatar = doc.querySelector('.portrait img');
+    if (avatar && profile.avatar) avatar.setAttribute('src', profile.avatar);
+
+    applyProfileTexts();
+    renderContactSocial(profile.social);
+    setContactEndpoint(profile.formspree_endpoint);
+  }
+
+  /* Skip the fetch on file:// so the browser does not log a CORS error.
+     The fallback runs at the end of this file, after the contact helpers exist. */
+  var profileUseFallback = true;
+
+  if (window.fetch && window.location.protocol !== 'file:') {
+    profileUseFallback = false;
+    fetch('data/profile.json', { cache: 'no-cache' })
+      .then(function (response) {
+        if (!response.ok) throw new Error('profile.json ' + response.status);
+        return response.json();
+      })
+      .then(applyProfile)
+      .catch(function () {
+        applyProfile(PROFILE_FALLBACK);
+      });
+  }
+
+  /* =======================================================
+     7. Footer year
+     ======================================================= */
+  var yearNodes = doc.querySelectorAll('[data-year]');
+  Array.prototype.forEach.call(yearNodes, function (node) {
+    node.textContent = String(new Date().getFullYear());
+  });
+
+  /* =======================================================
+     8. Apps: data, filtering, GitHub stats, details modal
+     ======================================================= */
+
+  /* Offline / file:// fallback. Mirrors data/apps.json — keep in sync. */
+  var APPS_FALLBACK = [
+    {
+      "id": "teacher-bag",
+      "title_ar": "حقيبة المعلم",
+      "title_en": "Teacher Bag",
+      "description_ar": "تطبيق عربي متكامل صُمم ليكون رفيق المعلم اليومي في تنظيم عمله التربوي والإداري، ويجمع في مكان واحد أدوات عملية يحتاجها المعلم بشكل متكرر: إعداد الجداول المدرسية، وإنتاج شهادات التقدير، وكتابة الخطابات الرسمية، وتنظيم المستندات والملفات التعليمية. طوّره صفاء محمد ضمن فريق صُنّاع اعتباراً من عام 2026، بواجهة عربية أصيلة تعتمد مبدأ «العربية أولاً» في التصميم والتجربة.",
+      "description_en": "An integrated Arabic app designed to be the teacher’s daily companion for organising educational and administrative work. It brings repeated teacher tasks together in one place: school timetables, certificates of appreciation, official letters, and teaching documents and files. Developed by Safa Mohammed with the Sunna‘ (Maker) team from 2026, with an authentic Arabic interface built on an “Arabic first” principle.",
+      "version": "1.1.3",
+      "category_key": "educational",
+      "category_ar": "أدوات تعليمية",
+      "category_en": "Educational",
+      "icon": "assets/images/apps/teacher-bag-icon.jpg",
+      "screenshots": ["assets/images/apps/teacher-bag-1.jpg", "assets/images/apps/teacher-bag-2.jpg"],
+      "github_repo": "",
+      "download_url": "",
+      "file_size": "",
+      "install_steps_ar": [
+        "لم يُضف رابط التحميل بعد. تواصل معي عبر البريد الإلكتروني للحصول على نسخة من التطبيق."
+      ],
+      "install_steps_en": [
+        "The download link is not available yet. Contact me by email to get a copy of the app."
+      ],
+      "is_demo": false,
+      "downloads_fallback": null
+    },
+    {
+      "id": "office-bag",
+      "title_ar": "الحقيبة المكتبية",
+      "title_en": "Office Bag",
+      "description_ar": "الحقيبة المكتبية تطبيق عربي متكامل يجمع الأدوات المكتبية اليومية في مكان واحد، طوّره صفاء محمد ضمن فريق صُنّاع عام 2026، ليكون رفيقاً عملياً في تنظيم العمل المكتبي وإنتاج المستندات، بواجهة عربية أصيلة تدعم الاتجاه من اليمين إلى اليسار. يشمل تنظيم المستندات والصور، وتجهيز واستنساخ المستمسكات والوثائق الرسمية.",
+      "description_en": "Office Bag is an integrated Arabic app that brings everyday office tools together in one place. Developed by Safa Mohammed with the Sunna‘ (Maker) team in 2026, it is a practical companion for organising office work and producing documents, with an authentic Arabic interface that supports right-to-left layout. It includes organising documents and images, and preparing and copying official documents and IDs.",
+      "version": "",
+      "category_key": "desktop",
+      "category_ar": "برامج مكتبية",
+      "category_en": "Desktop",
+      "icon": "assets/images/apps/office-bag-icon.jpg",
+      "screenshots": ["assets/images/apps/office-bag-1.jpg", "assets/images/apps/office-bag-2.jpg"],
+      "github_repo": "",
+      "download_url": "",
+      "file_size": "",
+      "install_steps_ar": [
+        "لم يُضف رابط التحميل بعد. تواصل معي عبر البريد الإلكتروني للحصول على نسخة من التطبيق."
+      ],
+      "install_steps_en": [
+        "The download link is not available yet. Contact me by email to get a copy of the app."
+      ],
+      "is_demo": false,
+      "downloads_fallback": null
+    },
+    {
+      "id": "anki-accounting",
+      "title_ar": "أنكي المحاسبي",
+      "title_en": "Anki Accounting",
+      "description_ar": "نظام محاسبي وإداري محلي بالكامل يعمل دون الحاجة إلى اتصال بالإنترنت (100% Offline)، طوّره صفاء محمد وفريق صُنّاع عام 2026. صُمم خصيصاً لتلبية احتياجات الورش ومحلات الهواتف والصيانة ومراكز الخدمة والأنشطة التجارية التي تدير مخازن وقطع غيار وتفاصيل صيانة، ويشمل: إدارة أوامر الصيانة وأجور العمل، وإدارة المخزون وقطع الغيار، والفواتير والمبيعات السريعة، وحسابات العملاء والموردين، والتقارير المالية والأرباح.",
+      "description_en": "A fully local accounting and management system that works completely offline (100% Offline), developed by Safa Mohammed and the Sunna‘ (Maker) team in 2026. It is designed for workshops, phone and repair shops, service centres and businesses that manage stock, spare parts and repair details. It includes repair orders and labour costs, inventory and spare-parts management, fast invoicing and sales, customer and supplier accounts, and financial and profit reports.",
+      "version": "",
+      "category_key": "utilities",
+      "category_ar": "أدوات مساعدة",
+      "category_en": "Utilities",
+      "icon": "assets/images/apps/anki-icon.jpg",
+      "screenshots": ["assets/images/apps/anki-1.jpg"],
+      "github_repo": "",
+      "download_url": "",
+      "file_size": "",
+      "install_steps_ar": [
+        "لم يُضف رابط التحميل بعد. تواصل معي عبر البريد الإلكتروني للحصول على نسخة من التطبيق."
+      ],
+      "install_steps_en": [
+        "The download link is not available yet. Contact me by email to get a copy of the app."
+      ],
+      "is_demo": false,
+      "downloads_fallback": null
+    },
+    {
+      "id": "iraqi-smart-university",
+      "title_ar": "الجامعة العراقية الذكية",
+      "title_en": "Iraqi Smart University",
+      "description_ar": "منصة أكاديمية متكاملة للطلبة العراقيين، طوّرها صفاء محمد لتكون مرجعاً ذكياً لإدارة وتحليل الدرجات الجامعية باستخدام الذكاء الاصطناعي المتقدم، وفق جميع الأنظمة الدراسية المعتمدة في الجامعات العراقية. تشمل حساب المعدل، وإدارة النتائج، ومساعداً ذكياً يعمل على مدار الساعة، وبأدوات مصممة لدعم الطالب العراقي بجميع مراحله الجامعية.",
+      "description_en": "An integrated academic platform for Iraqi students, developed by Safa Mohammed as a smart reference for managing and analysing university grades with advanced artificial intelligence, following all study systems approved in Iraqi universities. It includes GPA calculation, results management, and a smart assistant available around the clock, with tools designed to support Iraqi students at every university stage.",
+      "version": "",
+      "category_key": "educational",
+      "category_ar": "أدوات تعليمية",
+      "category_en": "Educational",
+      "icon": "assets/images/apps/iraqi-icon.jpg",
+      "screenshots": ["assets/images/apps/iraqi-1.jpg"],
+      "github_repo": "",
+      "download_url": "",
+      "file_size": "",
+      "install_steps_ar": [
+        "لم يُضف رابط التحميل بعد. تواصل معي عبر البريد الإلكتروني للحصول على نسخة من التطبيق."
+      ],
+      "install_steps_en": [
+        "The download link is not available yet. Contact me by email to get a copy of the app."
+      ],
+      "is_demo": false,
+      "downloads_fallback": null
+    }
+  ];
+
+  var appsGrid = doc.getElementById('appsGrid');
+  var appsEmpty = doc.getElementById('appsEmpty');
+  var appsStatus = doc.getElementById('appsStatus');
+  var cardTemplate = doc.getElementById('appCardTemplate');
+  var filterTabs = Array.prototype.slice.call(doc.querySelectorAll('#apps .filter-tab'));
+  var modal = doc.getElementById('appModal');
+
+  var appsState = {
+    items: [],
+    filter: 'all',
+    stats: {},
+    nodes: {},
+    ready: false,
+    openApp: null
+  };
+
+  var GH_CACHE_KEY = 'portfolio.gh.downloads.v1';
+  var GH_CACHE_TTL = 60 * 60 * 1000;
+  var lastFocused = null;
+
+  function appLang() {
+    return (window.I18N && window.I18N.getLanguage()) || 'ar';
+  }
+
+  function tr(key) {
+    return window.I18N ? window.I18N.t(key) : key;
+  }
+
+  function pickLocalized(raw, base) {
+    var lang = appLang();
+    return raw[base + '_' + lang] || raw[base + '_ar'] || raw[base + '_en'] || '';
+  }
+
+  function formatNumber(value) {
+    try { return new Intl.NumberFormat('en-US').format(value); }
+    catch (e) { return String(value); }
+  }
+
+  function normalizeApp(raw) {
+    if (!raw || !raw.id) return null;
+
+    return {
+      id: String(raw.id),
+      version: raw.version || '',
+      file_size: raw.file_size || '',
+      category_key: raw.category_key || 'utilities',
+      icon: raw.icon || 'assets/images/apps/teacher-bag-icon.jpg',
+      screenshots: Array.isArray(raw.screenshots) ? raw.screenshots.filter(Boolean) : [],
+      github_repo: raw.github_repo || '',
+      download_url: raw.download_url || '',
+      is_demo: raw.is_demo === true,
+      downloads_fallback: typeof raw.downloads_fallback === 'number' ? raw.downloads_fallback : null,
+      title: function () { return pickLocalized(raw, 'title'); },
+      description: function () { return pickLocalized(raw, 'description'); },
+      category: function () {
+        return pickLocalized(raw, 'category') || tr('apps.filter.' + (raw.category_key || 'utilities'));
+      },
+      steps: function () {
+        var steps = raw['install_steps_' + appLang()] || raw.install_steps_ar || raw.install_steps_en;
+        return Array.isArray(steps) ? steps : [];
+      }
+    };
+  }
+
+  function setText(node, value) {
+    if (node) node.textContent = value;
+  }
+
+  /* ---------- Badges & status ---------- */
+  function applyDownloadBadge(app) {
+    var badge = appsState.nodes[app.id];
+    if (!badge) return;
+
+    var count = appsState.stats[app.id];
+    if (typeof count === 'number' && count > 0) {
+      badge.hidden = false;
+      setText(badge.querySelector('.app-downloads__value'), formatNumber(count));
+      setText(badge.querySelector('.app-downloads__label'), tr('apps.downloads'));
+    } else {
+      badge.hidden = true;
+    }
+  }
+
+  function updateAppsStatus(count) {
+    if (appsStatus) appsStatus.textContent = tr('apps.status') + formatNumber(count);
+  }
+
+  function updateFilterCounts() {
+    var counts = { all: appsState.items.length };
+    appsState.items.forEach(function (app) {
+      counts[app.category_key] = (counts[app.category_key] || 0) + 1;
+    });
+
+    Array.prototype.forEach.call(doc.querySelectorAll('#apps [data-count-for]'), function (node) {
+      var key = node.getAttribute('data-count-for');
+      node.textContent = String(counts[key] || 0);
+    });
+  }
+
+  /* ---------- Rendering ---------- */
+  function renderApps() {
+    if (!appsGrid || !cardTemplate || !cardTemplate.content) return;
+
+    var items = appsState.filter === 'all'
+      ? appsState.items
+      : appsState.items.filter(function (app) { return app.category_key === appsState.filter; });
+
+    appsGrid.innerHTML = '';
+    appsState.nodes = {};
+
+    items.forEach(function (app) {
+      var card = cardTemplate.content.firstElementChild.cloneNode(true);
+      card.setAttribute('data-app-id', app.id);
+
+      var icon = card.querySelector('.app-card__icon img');
+      if (icon) icon.src = app.icon;
+
+      setText(card.querySelector('.app-card__category'), app.category());
+      setText(card.querySelector('.app-card__title'), app.title());
+      setText(card.querySelector('.app-card__desc'), app.description());
+      setText(card.querySelector('.app-card__size-value'), app.file_size);
+
+      var versionChip = card.querySelector('.app-card__version');
+      if (versionChip) {
+        if (app.version) setText(versionChip, app.version);
+        else versionChip.hidden = true;
+      }
+
+      var download = card.querySelector('.app-card__download');
+      if (download) {
+        setText(card.querySelector('.app-card__download-label'), tr('apps.download'));
+        if (app.download_url) download.href = app.download_url;
+        else {
+          download.setAttribute('aria-disabled', 'true');
+          download.hidden = true;
+        }
+      }
+
+      var details = card.querySelector('.app-card__details');
+      setText(card.querySelector('.app-card__details-label'), tr('apps.details'));
+      if (details) {
+        details.addEventListener('click', function () {
+          openAppModal(app, details);
+        });
+      }
+
+      appsState.nodes[app.id] = card.querySelector('.app-downloads');
+      appsGrid.appendChild(card);
+      applyDownloadBadge(app);
+    });
+
+    if (appsEmpty) appsEmpty.hidden = items.length > 0;
+    updateAppsStatus(items.length);
+  }
+
+  function setFilter(key) {
+    appsState.filter = key;
+    filterTabs.forEach(function (tab) {
+      var active = tab.getAttribute('data-filter') === key;
+      tab.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+    renderApps();
+  }
+
+  filterTabs.forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      setFilter(tab.getAttribute('data-filter'));
+    });
+  });
+
+  /* ---------- GitHub release downloads ---------- */
+  function readStatsCache(repo) {
+    try {
+      var store = JSON.parse(sessionStorage.getItem(GH_CACHE_KEY) || '{}');
+      var entry = store[repo];
+      if (!entry || typeof entry.t !== 'number') return undefined;
+      if (Date.now() - entry.t > GH_CACHE_TTL) return undefined;
+      return entry.n;
+    } catch (e) {
+      return undefined;
+    }
+  }
+
+  function writeStatsCache(repo, count) {
+    try {
+      var store = JSON.parse(sessionStorage.getItem(GH_CACHE_KEY) || '{}');
+      store[repo] = { t: Date.now(), n: (typeof count === 'number' ? count : null) };
+      sessionStorage.setItem(GH_CACHE_KEY, JSON.stringify(store));
+    } catch (e) { /* storage unavailable — ignore */ }
+  }
+
+  /*
+   * Sums asset downloads of the latest GitHub release.
+   * Resolves with a number, or null for missing/private/demo repos.
+   * Never rejects, so failures stay quiet in the console.
+   */
+  function fetchReleaseDownloads(repo) {
+    return new Promise(function (resolve) {
+      if (!window.fetch || !repo || !/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo)) {
+        resolve(null);
+        return;
+      }
+
+      var options = { headers: { Accept: 'application/vnd.github+json' } };
+      var controller = null;
+      var timer = null;
+
+      if (typeof AbortController !== 'undefined') {
+        controller = new AbortController();
+        options.signal = controller.signal;
+        timer = window.setTimeout(function () { controller.abort(); }, 7000);
+      }
+
+      window.fetch('https://api.github.com/repos/' + repo + '/releases/latest', options)
+        .then(function (response) {
+          if (!response.ok) return null;
+          return response.json();
+        })
+        .then(function (release) {
+          if (!release || !Array.isArray(release.assets)) return null;
+          var total = release.assets.reduce(function (sum, asset) {
+            return sum + (Number(asset && asset.download_count) || 0);
+          }, 0);
+          return total > 0 ? total : null;
+        })
+        .catch(function () { return null; })
+        .then(function (total) {
+          if (timer) window.clearTimeout(timer);
+          resolve(total);
+        });
+    });
+  }
+
+  function loadDownloadStats() {
+    appsState.items.forEach(function (app) {
+      if (!app.github_repo) return;
+
+      /* Demo entries never hit the API, so placeholder repos cannot 404. */
+      if (app.is_demo) {
+        if (app.downloads_fallback !== null) appsState.stats[app.id] = app.downloads_fallback;
+        applyDownloadBadge(app);
+        return;
+      }
+
+      var cached = readStatsCache(app.github_repo);
+      if (cached !== undefined) {
+        appsState.stats[app.id] = cached;
+        applyDownloadBadge(app);
+        return;
+      }
+
+      fetchReleaseDownloads(app.github_repo).then(function (total) {
+        appsState.stats[app.id] = total;
+        writeStatsCache(app.github_repo, total);
+        applyDownloadBadge(app);
+        updateModalDownloads(app);
+      });
+    });
+  }
+
+  /* ---------- Modal ---------- */
+  function updateModalDownloads(app) {
+    var node = doc.getElementById('modalDownloadsFact');
+    if (!node) return;
+
+    var count = appsState.stats[app.id];
+    node.textContent = (typeof count === 'number' && count > 0)
+      ? formatNumber(count) + ' ' + tr('apps.downloads')
+      : tr('apps.notAvailable');
+  }
+
+  function renderGallery(app) {
+    var stage = doc.getElementById('modalImage');
+    var thumbs = doc.getElementById('modalThumbs');
+    if (!stage || !thumbs) return;
+
+    var shots = app.screenshots.length ? app.screenshots.slice() : [app.icon];
+    stage.src = shots[0];
+    stage.alt = app.title() + ' — ' + tr('apps.modal.screenshot') + ' 1';
+
+    thumbs.innerHTML = '';
+    shots.forEach(function (src, index) {
+      var button = doc.createElement('button');
+      button.type = 'button';
+      button.className = 'modal__thumb';
+      button.setAttribute('aria-pressed', index === 0 ? 'true' : 'false');
+      button.setAttribute('aria-label', tr('apps.modal.screenshot') + ' ' + (index + 1));
+
+      var img = doc.createElement('img');
+      img.src = src;
+      img.alt = '';
+      img.width = 180;
+      img.height = 112;
+      img.loading = 'lazy';
+      img.decoding = 'async';
+
+      button.appendChild(img);
+      button.addEventListener('click', function () {
+        stage.src = src;
+        stage.alt = app.title() + ' — ' + tr('apps.modal.screenshot') + ' ' + (index + 1);
+        Array.prototype.forEach.call(thumbs.children, function (child) {
+          child.setAttribute('aria-pressed', child === button ? 'true' : 'false');
+        });
+      });
+
+      thumbs.appendChild(button);
+    });
+  }
+
+  function fillModal(app) {
+    if (!modal) return;
+
+    setText(doc.getElementById('modalTitle'), app.title());
+    setText(doc.getElementById('modalDesc'), app.description());
+    setText(doc.getElementById('modalCategory'), app.category());
+    setText(doc.getElementById('modalVersionFact'), app.version || tr('apps.notAvailable'));
+    setText(doc.getElementById('modalSizeFact'), app.file_size || tr('apps.notAvailable'));
+
+    var icon = doc.getElementById('modalIcon');
+    if (icon) icon.src = app.icon;
+
+    updateModalDownloads(app);
+    renderGallery(app);
+
+    var steps = app.steps();
+    var list = doc.getElementById('modalSteps');
+    if (list) {
+      list.innerHTML = '';
+      steps.forEach(function (step) {
+        var li = doc.createElement('li');
+        li.textContent = step;
+        list.appendChild(li);
+      });
+      var section = list.parentNode;
+      if (section) section.hidden = steps.length === 0;
+    }
+
+    var download = doc.getElementById('modalDownload');
+    if (download) {
+      if (app.download_url) {
+        download.hidden = false;
+        download.href = app.download_url;
+      } else {
+        download.hidden = true;
+      }
+    }
+
+    var repoLink = doc.getElementById('modalRepo');
+    var repoName = doc.getElementById('modalRepoName');
+    if (repoLink && repoName) {
+      if (app.github_repo) {
+        repoLink.hidden = false;
+        repoLink.href = 'https://github.com/' + app.github_repo;
+        repoName.textContent = app.github_repo;
+      } else {
+        repoLink.hidden = true;
+      }
+    }
+  }
+
+  function openAppModal(app, trigger) {
+    if (!modal) return;
+
+    appsState.openApp = app;
+    lastFocused = trigger || doc.activeElement;
+
+    fillModal(app);
+    modal.hidden = false;
+    root.classList.add('modal-open');
+
+    var scroller = modal.querySelector('.modal__scroll');
+    if (scroller) scroller.scrollTop = 0;
+
+    var closeButton = modal.querySelector('.modal__close');
+    if (closeButton) closeButton.focus();
+  }
+
+  function closeAppModal() {
+    if (!modal || modal.hidden) return;
+
+    modal.hidden = true;
+    root.classList.remove('modal-open');
+    appsState.openApp = null;
+
+    if (lastFocused && typeof lastFocused.focus === 'function') lastFocused.focus();
+  }
+
+  /* Shared keyboard trap for the app modal and the achievements lightbox. */
+  function trapTabKey(event, container) {
+    if (!container || event.key !== 'Tab') return;
+
+    var focusables = container.querySelectorAll(
+      'a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])'
+    );
+    /* Skip the backdrop (tabindex="-1") and anything hidden. */
+    var list = Array.prototype.filter.call(focusables, function (el) {
+      if (el.getAttribute('tabindex') === '-1') return false;
+      return el.offsetParent !== null || el === doc.activeElement;
+    });
+    if (!list.length) return;
+
+    var first = list[0];
+    var last = list[list.length - 1];
+
+    if (event.shiftKey && doc.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && doc.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+
+  if (modal) {
+    Array.prototype.forEach.call(modal.querySelectorAll('[data-modal-close]'), function (el) {
+      el.addEventListener('click', closeAppModal);
+    });
+
+    doc.addEventListener('keydown', function (event) {
+      if (modal.hidden) return;
+
+      if (event.key === 'Escape' || event.key === 'Esc') {
+        event.preventDefault();
+        closeAppModal();
+        return;
+      }
+
+      trapTabKey(event, modal);
+    });
+  }
+
+  /* ---------- Boot & language sync ---------- */
+  function initApps(rawItems) {
+    appsState.items = rawItems.map(normalizeApp).filter(Boolean);
+    appsState.ready = true;
+
+    if (appsGrid) appsGrid.setAttribute('aria-busy', 'false');
+
+    appsState.items.forEach(function (app) {
+      if (app.is_demo && app.downloads_fallback !== null) {
+        appsState.stats[app.id] = app.downloads_fallback;
+      }
+    });
+
+    updateFilterCounts();
+    renderApps();
+    loadDownloadStats();
+  }
+
+  function bootApps() {
+    if (!appsGrid) return;
+
+    /* Avoid a blocked fetch (and its console noise) when opened from disk. */
+    if (!window.fetch || window.location.protocol === 'file:') {
+      initApps(APPS_FALLBACK);
+      return;
+    }
+
+    window.fetch('data/apps.json', { cache: 'no-cache' })
+      .then(function (response) {
+        if (!response.ok) throw new Error('apps.json ' + response.status);
+        return response.json();
+      })
+      .then(function (data) {
+        var items = Array.isArray(data) ? data : (data && data.items);
+        if (!items || !items.length) throw new Error('apps data is empty');
+        initApps(items);
+      })
+      .catch(function () {
+        initApps(APPS_FALLBACK);
+      });
+  }
+
+  doc.addEventListener('languagechange', function () {
+    if (!appsState.ready) return;
+
+    renderApps();
+
+    if (modal && !modal.hidden && appsState.openApp) {
+      /* Keep the focus-return target valid after the grid is rebuilt. */
+      var openId = appsState.openApp.id;
+      Array.prototype.forEach.call(appsGrid.querySelectorAll('[data-app-id]'), function (card) {
+        if (card.getAttribute('data-app-id') !== openId) return;
+        var trigger = card.querySelector('.app-card__details');
+        if (trigger) lastFocused = trigger;
+      });
+
+      var hadFocus = modal.contains(doc.activeElement);
+      fillModal(appsState.openApp);
+
+      if (!hadFocus) {
+        var closeButton = modal.querySelector('.modal__close');
+        if (closeButton) closeButton.focus();
+      }
+    }
+  });
+
+  bootApps();
+
+  /* =======================================================
+     9. Achievements: data, filtering, lightbox
+     ======================================================= */
+
+  /* Offline / file:// fallback. Mirrors data/achievements.json — keep in sync. */
+  var ACH_FALLBACK = [
+    {
+      "id": "belm-nartaqi-lecture-1",
+      "type": "certificate",
+      "title_ar": "شهادة شكر وتقدير — محاضرة: استخدام الأوامر النصية لبرمجة تطبيقات الهاتف الذكي",
+      "title_en": "Certificate of Appreciation — Lecture: Using Text Prompts to Build Smartphone Apps",
+      "issuer_ar": "مؤسسة بالعلم نرتقي للتطوير",
+      "issuer_en": "Bel-Ilm Nartaqi Development Foundation",
+      "role_ar": "مدرب ومحاضر",
+      "role_en": "Trainer & lecturer",
+      "date": "",
+      "description_ar": "شهادة شكر وتقدير على تقديم محاضرة بعنوان «استخدام الأوامر النصية لبرمجة تطبيقات الهاتف الذكي» بوسام التقدير الاستثنائي.",
+      "description_en": "A certificate of appreciation for delivering the lecture \"Using Text Prompts to Build Smartphone Apps\" with an exceptional appreciation award.",
+      "image": "assets/images/cert-1.jpg"
+    },
+    {
+      "id": "flame-of-hope-ai-course-2025",
+      "type": "certificate",
+      "title_ar": "شهادة شكر وتقدير — دورة مهارات الذكاء الاصطناعي في التعليم وصناعة المحتوى",
+      "title_en": "Certificate of Appreciation — AI Skills in Education and Content Creation Course",
+      "issuer_ar": "منظمة شعلة الأمل للتنمية المستدامة",
+      "issuer_en": "Flame of Hope Organization for Sustainable Development",
+      "role_ar": "مدرب",
+      "role_en": "Trainer",
+      "date": "2025-12",
+      "description_ar": "شهادة شكر وتقدير على تقديم دورة «مهارات الذكاء الاصطناعي في التعليم وصناعة المحتوى» خلال الفترة من 16 إلى 22 ديسمبر 2025.",
+      "description_en": "A certificate of appreciation for delivering the course \"AI Skills in Education and Content Creation\", held from 16 to 22 December 2025.",
+      "image": "assets/images/cert-2.jpg"
+    },
+    {
+      "id": "future-academy-lecture-2026",
+      "type": "certificate",
+      "title_ar": "شهادة شكر وتقدير — محاضرة: استخدام الأوامر النصية لبرمجة تطبيقات الهاتف الذكي",
+      "title_en": "Certificate of Appreciation — Lecture: Using Text Prompts to Build Smartphone Apps",
+      "issuer_ar": "أكاديمية المستقبل",
+      "issuer_en": "The Academy of Future",
+      "role_ar": "مدرب",
+      "role_en": "Trainer",
+      "date": "2026-01",
+      "description_ar": "شهادة شكر وتقدير على تقديم محاضرة بعنوان «استخدام الأوامر النصية لبرمجة تطبيقات الهاتف الذكي» بتاريخ 8 يناير 2026.",
+      "description_en": "A certificate of appreciation for delivering the lecture \"Using Text Prompts to Build Smartphone Apps\" on 8 January 2026.",
+      "image": "assets/images/cert-3.jpg"
+    },
+    {
+      "id": "riyad-alnajah-seminar-2026",
+      "type": "certificate",
+      "title_ar": "شهادة شكر وتقدير — ندوة إلكترونية: برمجة التطبيقات باستخدام الذكاء الاصطناعي",
+      "title_en": "Certificate of Appreciation — Online Seminar: Building Apps with Artificial Intelligence",
+      "issuer_ar": "منظمة رياض النجاح للتنمية المستدامة",
+      "issuer_en": "Riyad Al-Najah Organization for Sustainable Development",
+      "role_ar": "مقدم الندوة",
+      "role_en": "Seminar presenter",
+      "date": "2026-03",
+      "description_ar": "شهادة شكر وتقدير على تقديم ندوة إلكترونية بعنوان «برمجة التطبيقات باستخدام الذكاء الاصطناعي» بتاريخ 25 مارس 2026.",
+      "description_en": "A certificate of appreciation for presenting the online seminar \"Building Apps with Artificial Intelligence\" on 25 March 2026.",
+      "image": "assets/images/cert-4.jpg"
+    },
+    {
+      "id": "flame-of-hope-ai-education-2026",
+      "type": "certificate",
+      "title_ar": "شهادة شكر وتقدير — ندوة: توظيف الذكاء الاصطناعي في التعليم",
+      "title_en": "Certificate of Appreciation — Seminar: Using Artificial Intelligence in Education",
+      "issuer_ar": "منظمة شعلة الأمل للتنمية المستدامة",
+      "issuer_en": "Flame of Hope Organization for Sustainable Development",
+      "role_ar": "مقدم الندوة",
+      "role_en": "Seminar presenter",
+      "date": "2026-04",
+      "description_ar": "شهادة شكر وتقدير على تقديم ندوة بعنوان «توظيف الذكاء الاصطناعي في التعليم» بتاريخ 30 أبريل 2026.",
+      "description_en": "A certificate of appreciation for presenting the seminar \"Using Artificial Intelligence in Education\" on 30 April 2026.",
+      "image": "assets/images/cert-5.jpg"
+    },
+    {
+      "id": "al-iraqia-university-shield-2026",
+      "type": "shield",
+      "title_ar": "درع الإبداع والتميز — برنامج الجامعة العراقية الذكية",
+      "title_en": "Creativity and Excellence Shield — Iraqi Smart University Program",
+      "issuer_ar": "قسم علوم الحاسوب — كلية التربية، الجامعة العراقية",
+      "issuer_en": "Department of Computer Science — College of Education, Al-Iraqia University",
+      "role_ar": "طالب — مبتكر البرنامج",
+      "role_en": "Student — Creator of the program",
+      "date": "2026",
+      "description_ar": "درع الإبداع والتميز مُنح تقديراً للجهود المتميزة والإبداع في ابتكار برنامج الجامعة العراقية الذكية للعام الدراسي 2025–2026.",
+      "description_en": "The Creativity and Excellence Shield, awarded for distinguished effort and creativity in creating the Iraqi Smart University program for the 2025–2026 academic year.",
+      "image": "assets/images/shield-1.jpg"
+    },
+    {
+      "id": "al-iraqia-university-shield-ceremony-2026",
+      "type": "shield",
+      "title_ar": "درع الإبداع والتميز — حفل التكريم الجامعي",
+      "title_en": "Creativity and Excellence Shield — University Honour Ceremony",
+      "issuer_ar": "قسم علوم الحاسوب — كلية التربية، الجامعة العراقية",
+      "issuer_en": "Department of Computer Science — College of Education, Al-Iraqia University",
+      "role_ar": "طالب مكرّم",
+      "role_en": "Honoured student",
+      "date": "2026",
+      "description_ar": "صورة استلام درع الإبداع والتميز في حفل التكريم الذي أقامه قسم علوم الحاسوب — كلية التربية، الجامعة العراقية.",
+      "description_en": "Photo of receiving the Creativity and Excellence Shield at the honour ceremony held by the Department of Computer Science, College of Education, Al-Iraqia University.",
+      "image": "assets/images/shield-2.jpg",
+      "image_position": "12% 0%"
+    }
+  ];
+
+  var achGrid = doc.getElementById('achGrid');
+  var achEmpty = doc.getElementById('achEmpty');
+  var achStatus = doc.getElementById('achStatus');
+  var achTemplate = doc.getElementById('achCardTemplate');
+  var achTabs = Array.prototype.slice.call(doc.querySelectorAll('#achievements .filter-tab'));
+  var achModal = doc.getElementById('achievementModal');
+  var achCounter = doc.getElementById('achCounter');
+  var achPrev = doc.getElementById('achPrev');
+  var achNext = doc.getElementById('achNext');
+
+  var achState = {
+    items: [],
+    filter: 'all',
+    visible: [],
+    openId: null,
+    triggerId: null,
+    ready: false
+  };
+  var achLastFocused = null;
+
+  function normalizeAch(raw) {
+    if (!raw || !raw.id) return null;
+
+    var type = raw.type;
+    if (type !== 'certificate' && type !== 'shield' && type !== 'workshop') type = 'certificate';
+
+    return {
+      id: String(raw.id),
+      type: type,
+      date: raw.date || '',
+      image: raw.image || 'assets/images/cert-1.jpg',
+      imagePosition: raw.image_position || '',
+      title: function () { return pickLocalized(raw, 'title'); },
+      issuer: function () { return pickLocalized(raw, 'issuer'); },
+      role: function () { return pickLocalized(raw, 'role'); },
+      description: function () { return pickLocalized(raw, 'description'); },
+      typeLabel: function () { return tr('ach.type.' + type); }
+    };
+  }
+
+  function formatAchDate(value) {
+    var parts = String(value || '').split('-');
+    var year = parseInt(parts[0], 10);
+    var month = parseInt(parts[1], 10);
+    if (!year || !month) return value || '';
+
+    try {
+      return new Intl.DateTimeFormat(appLang() === 'ar' ? 'ar-u-nu-latn' : 'en-US', {
+        month: 'long',
+        year: 'numeric',
+        timeZone: 'UTC'
+      }).format(new Date(Date.UTC(year, month - 1, 1)));
+    } catch (e) {
+      return year + '/' + (month < 10 ? '0' + month : String(month));
+    }
+  }
+
+  function getVisibleAch() {
+    if (achState.filter === 'all') return achState.items;
+    return achState.items.filter(function (item) { return item.type === achState.filter; });
+  }
+
+  function getAchById(id) {
+    for (var i = 0; i < achState.items.length; i += 1) {
+      if (achState.items[i].id === id) return achState.items[i];
+    }
+    return null;
+  }
+
+  function getAchIndex() {
+    for (var i = 0; i < achState.visible.length; i += 1) {
+      if (achState.visible[i].id === achState.openId) return i;
+    }
+    return -1;
+  }
+
+  function updateAchCounts() {
+    var counts = { all: achState.items.length };
+    achState.items.forEach(function (item) {
+      counts[item.type] = (counts[item.type] || 0) + 1;
+    });
+
+    Array.prototype.forEach.call(doc.querySelectorAll('#achievements [data-ach-count-for]'), function (node) {
+      node.textContent = String(counts[node.getAttribute('data-ach-count-for')] || 0);
+    });
+  }
+
+  function updateAchStatus(count) {
+    if (achStatus) achStatus.textContent = tr('ach.status') + String(count);
+  }
+
+  function achTriggerFor(id) {
+    var trigger = null;
+    Array.prototype.forEach.call(achGrid.querySelectorAll('[data-ach-id]'), function (card) {
+      if (card.getAttribute('data-ach-id') !== id) return;
+      trigger = card.querySelector('.ach-card__open');
+    });
+    return trigger;
+  }
+
+  function updateAchCounter() {
+    if (!achCounter) return;
+    var index = getAchIndex();
+    var total = achState.visible.length;
+    achCounter.textContent = index < 0
+      ? ''
+      : tr('ach.modal.counter') + ' ' + (index + 1) + ' ' + tr('ach.modal.of') + ' ' + total;
+  }
+
+  function fillAchModal(item) {
+    if (!achModal || !item) return;
+
+    var type = doc.getElementById('achModalType');
+    if (type) {
+      type.textContent = item.typeLabel();
+      type.className = 'ach-type ach-type--' + item.type;
+    }
+
+    setText(doc.getElementById('achModalTitle'), item.title());
+    setText(doc.getElementById('achModalDesc'), item.description());
+    setText(doc.getElementById('achModalIssuer'), item.issuer());
+    setText(doc.getElementById('achModalRole'), item.role());
+
+    var date = doc.getElementById('achModalDate');
+    if (date) {
+      date.setAttribute('datetime', item.date);
+      date.textContent = formatAchDate(item.date);
+    }
+
+    var image = doc.getElementById('achModalImage');
+    if (image) {
+      image.style.objectPosition = item.imagePosition || '';
+      image.src = item.image;
+      image.alt = item.title() + ' — ' + tr('ach.modal.imageAlt');
+    }
+
+    updateAchCounter();
+  }
+
+  function renderAchCards() {
+    if (!achGrid || !achTemplate || !achTemplate.content) return;
+
+    achState.visible = getVisibleAch();
+    achGrid.innerHTML = '';
+
+    achState.visible.forEach(function (item) {
+      var card = achTemplate.content.firstElementChild.cloneNode(true);
+      card.setAttribute('data-ach-id', item.id);
+
+      var image = card.querySelector('.ach-card__media img');
+      if (image) {
+        image.style.objectPosition = item.imagePosition || '';
+        image.src = item.image;
+        image.alt = item.title() + ' — ' + item.typeLabel();
+      }
+
+      var type = card.querySelector('.ach-card__type');
+      if (type) {
+        type.textContent = item.typeLabel();
+        type.className = 'ach-type ach-type--' + item.type + ' ach-card__type';
+      }
+
+      setText(card.querySelector('.ach-card__title'), item.title());
+      setText(card.querySelector('.ach-card__issuer-value'), item.issuer());
+      setText(card.querySelector('.ach-card__role'), item.role());
+
+      var date = card.querySelector('.ach-card__date');
+      if (date) {
+        date.setAttribute('datetime', item.date);
+        date.hidden = !item.date;
+      }
+      setText(card.querySelector('.ach-card__date-value'), formatAchDate(item.date));
+
+      var open = card.querySelector('.ach-card__open');
+      if (open) {
+        open.setAttribute('aria-label', tr('ach.open') + ': ' + item.title());
+        open.addEventListener('click', function () { openAch(item.id, open); });
+      }
+
+      achGrid.appendChild(card);
+    });
+
+    if (achEmpty) achEmpty.hidden = achState.visible.length > 0;
+    updateAchStatus(achState.visible.length);
+
+    if (achModal && !achModal.hidden && achState.openId) {
+      var refreshedTrigger = achTriggerFor(achState.triggerId || achState.openId);
+      if (refreshedTrigger) achLastFocused = refreshedTrigger;
+    }
+  }
+
+  function setAchFilter(key) {
+    achState.filter = key;
+    achTabs.forEach(function (tab) {
+      var active = tab.getAttribute('data-ach-filter') === key;
+      tab.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+    renderAchCards();
+  }
+
+  achTabs.forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      setAchFilter(tab.getAttribute('data-ach-filter'));
+    });
+  });
+
+  function openAch(id, trigger) {
+    if (!achModal) return;
+    var item = getAchById(id);
+    if (!item) return;
+
+    achState.openId = id;
+    achState.triggerId = id;
+    achLastFocused = trigger || doc.activeElement;
+
+    fillAchModal(item);
+    achModal.hidden = false;
+    root.classList.add('modal-open');
+
+    var scroller = achModal.querySelector('.lightbox__scroll');
+    if (scroller) scroller.scrollTop = 0;
+
+    var closeButton = achModal.querySelector('.modal__close');
+    if (closeButton) closeButton.focus();
+  }
+
+  function closeAch() {
+    if (!achModal || achModal.hidden) return;
+
+    achModal.hidden = true;
+    root.classList.remove('modal-open');
+    achState.openId = null;
+    achState.triggerId = null;
+
+    if (achLastFocused && typeof achLastFocused.focus === 'function' && doc.contains(achLastFocused)) {
+      achLastFocused.focus();
+    }
+  }
+
+  function stepAch(direction) {
+    if (!achModal || achModal.hidden || !achState.visible.length) return;
+
+    var index = getAchIndex();
+    if (index < 0) index = 0;
+    var next = (index + direction + achState.visible.length) % achState.visible.length;
+
+    achState.openId = achState.visible[next].id;
+    fillAchModal(achState.visible[next]);
+
+    var scroller = achModal.querySelector('.lightbox__scroll');
+    if (scroller) scroller.scrollTop = 0;
+  }
+
+  if (achModal) {
+    Array.prototype.forEach.call(achModal.querySelectorAll('[data-ach-close]'), function (el) {
+      el.addEventListener('click', closeAch);
+    });
+
+    if (achPrev) achPrev.addEventListener('click', function () { stepAch(-1); });
+    if (achNext) achNext.addEventListener('click', function () { stepAch(1); });
+
+    doc.addEventListener('keydown', function (event) {
+      if (achModal.hidden) return;
+
+      if (event.key === 'Escape' || event.key === 'Esc') {
+        event.preventDefault();
+        closeAch();
+        return;
+      }
+
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+        event.preventDefault();
+        var isRTL = appLang() === 'ar';
+        var forward = isRTL ? event.key === 'ArrowLeft' : event.key === 'ArrowRight';
+        stepAch(forward ? 1 : -1);
+        return;
+      }
+
+      trapTabKey(event, achModal);
+    });
+  }
+
+  function initAch(rawItems) {
+    achState.items = rawItems.map(normalizeAch).filter(Boolean);
+    achState.ready = true;
+
+    if (achGrid) achGrid.setAttribute('aria-busy', 'false');
+
+    updateAchCounts();
+    renderAchCards();
+  }
+
+  function bootAch() {
+    if (!achGrid) return;
+
+    if (!window.fetch || window.location.protocol === 'file:') {
+      initAch(ACH_FALLBACK);
+      return;
+    }
+
+    window.fetch('data/achievements.json', { cache: 'no-cache' })
+      .then(function (response) {
+        if (!response.ok) throw new Error('achievements.json ' + response.status);
+        return response.json();
+      })
+      .then(function (data) {
+        var items = Array.isArray(data) ? data : (data && data.items);
+        if (!items || !items.length) throw new Error('achievements data is empty');
+        initAch(items);
+      })
+      .catch(function () {
+        initAch(ACH_FALLBACK);
+      });
+  }
+
+  doc.addEventListener('languagechange', function () {
+    if (!achState.ready) return;
+
+    var openId = achState.openId;
+    renderAchCards();
+
+    if (achModal && !achModal.hidden && openId) {
+      fillAchModal(getAchById(openId));
+      updateAchCounter();
+    }
+  });
+
+  bootAch();
+
+  /* =======================================================
+     10. Posts: data, search, tag filter, reader, deep links
+     ======================================================= */
+
+  /* Offline / file:// fallback. Mirrors data/posts.json — keep in sync. */
+  var POSTS_FALLBACK = [
+    {
+      "id": "about-safa",
+      "title_ar": "نبذة عني: الذكاء الاصطناعي وتطوير التطبيقات",
+      "title_en": "About Me: Artificial Intelligence and App Development",
+      "summary_ar": "تعريف موجز بي وبمجالات اهتمامي ومشاريعي البرمجية، ورؤيتي لبناء تطبيقات ذكية وعملية تخدم التعليم والأعمال.",
+      "summary_en": "A short introduction to me, my fields of interest and my software projects, and my vision for building smart, practical apps for education and business.",
+      "content_ar": [
+        {
+          "type": "paragraph",
+          "text": "أنا الأستاذ صفاء محمد، باحث في مجال الذكاء الاصطناعي ومطور تطبيقات. أهتم باستكشاف التقنيات الحديثة وتوظيفها في تطوير حلول برمجية مبتكرة تخدم الإنسان والتعليم والأعمال."
+        },
+        {
+          "type": "paragraph",
+          "text": "أؤمن بأن البرمجة ليست مجرد كتابة شيفرات، بل هي عملية ابتكار تبدأ بفهم المشكلة وتنتهي ببناء حل عملي يسهّل حياة المستخدم ويحقق قيمة حقيقية."
+        },
+        {
+          "type": "heading",
+          "text": "مجالات الاهتمام"
+        },
+        {
+          "type": "list",
+          "items": [
+            "الذكاء الاصطناعي وتطبيقاته.",
+            "البحث والتطوير في التقنيات الحديثة.",
+            "تطوير تطبيقات سطح المكتب والويب.",
+            "التقنيات التعليمية والتعليم الذكي.",
+            "هندسة البرمجيات وقواعد البيانات.",
+            "تصميم واجهات وتجربة المستخدم.",
+            "التحول الرقمي وأتمتة الأعمال."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "مشاريعي البرمجية"
+        },
+        {
+          "type": "paragraph",
+          "text": "أعمل على مشاريع متنوعة، منها حقيبة المعلم للمواد والأدوات التعليمية، والحقيبة المكتبية لتنظيم المستندات في المكاتب ومراكز الطباعة، وأنكي المحاسبي لإدارة الأعمال المالية، والجامعة العراقية الذكية في مجال التعليم الجامعي الذكي."
+        },
+        {
+          "type": "heading",
+          "text": "رؤيتي التقنية"
+        },
+        {
+          "type": "paragraph",
+          "text": "أطمح إلى المساهمة في بناء مستقبل رقمي أكثر تطوراً من خلال تطبيقات ذكية وعملية، وتوظيف الذكاء الاصطناعي في معالجة التحديات الواقعية. أؤمن بأن أفضل الحلول التقنية هي التي تجمع بين الابتكار والبساطة والموثوقية، وتضع احتياجات المستخدم في مقدمة أولوياتها."
+        },
+        {
+          "type": "paragraph",
+          "text": "يسعدني التواصل مع الباحثين والمبرمجين والمهتمين بالتقنية والذكاء الاصطناعي، وأرحب بفرص التعاون وتبادل الخبرات في المشاريع التقنية والبحثية."
+        }
+      ],
+      "content_en": [
+        {
+          "type": "paragraph",
+          "text": "I am Mr. Safa Mohammed, a researcher in artificial intelligence and an app developer. I explore modern technologies and use them to build innovative software solutions that serve people, education and business."
+        },
+        {
+          "type": "paragraph",
+          "text": "I believe that programming is more than writing code. It is a process of innovation that starts with understanding the problem and ends with a practical solution that makes life easier and creates real value."
+        },
+        {
+          "type": "heading",
+          "text": "Fields of interest"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Artificial intelligence and its applications.",
+            "Research and development in modern technologies.",
+            "Desktop and web application development.",
+            "Educational technologies and smart learning.",
+            "Software engineering and databases.",
+            "User interface and user experience design.",
+            "Digital transformation and business automation."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "My software projects"
+        },
+        {
+          "type": "paragraph",
+          "text": "I work on several projects, including Teacher Bag for teaching tools and materials, Office Bag for organising documents in offices and print centres, Anki Accounting for financial work, and Iraqi Smart University for smart university education."
+        },
+        {
+          "type": "heading",
+          "text": "My technology vision"
+        },
+        {
+          "type": "paragraph",
+          "text": "I aim to help build a more advanced digital future through smart, practical applications, and to use artificial intelligence to solve real-world challenges. I believe the best technology solutions combine innovation, simplicity and reliability, and put user needs first."
+        },
+        {
+          "type": "paragraph",
+          "text": "I am glad to connect with researchers, developers and people interested in technology and artificial intelligence. I welcome opportunities for cooperation and knowledge exchange in technical and research projects."
+        }
+      ],
+      "date": "2026-12-15",
+      "read_time_ar": "3 دقائق قراءة",
+      "read_time_en": "3 min read",
+      "tags_ar": [
+        "نبذة",
+        "الذكاء الاصطناعي",
+        "تطوير التطبيقات"
+      ],
+      "tags_en": [
+        "About",
+        "AI",
+        "App Development"
+      ],
+      "cover_image": "assets/images/posts/about-cover.jpg"
+    }
+  ];
+
+  var postsGrid = doc.getElementById('postsGrid');
+  var postsEmpty = doc.getElementById('postsEmpty');
+  var postsStatus = doc.getElementById('postsStatus');
+  var postsTagsEl = doc.getElementById('postTags');
+  var postsTemplate = doc.getElementById('postCardTemplate');
+  var postModal = doc.getElementById('postModal');
+  var postSearch = doc.getElementById('postSearch');
+  var postSearchClear = doc.getElementById('postSearchClear');
+  var postCopyBtn = doc.getElementById('postCopyBtn');
+  var postCopyStatus = doc.getElementById('postCopyStatus');
+  var postReaderScroll = doc.getElementById('postReaderScroll');
+
+  var postsState = {
+    items: [],
+    query: '',
+    tag: 'all',
+    visible: [],
+    openId: null,
+    pushed: false,
+    ready: false
+  };
+  var postLastFocused = null;
+  var postCopyTimer = null;
+
+  function normalizePost(raw) {
+    if (!raw || !raw.id) return null;
+
+    return {
+      id: String(raw.id),
+      raw: raw,
+      date: raw.date || '',
+      cover_image: raw.cover_image || 'assets/images/posts/about-cover.jpg',
+      title: function () { return pickLocalized(raw, 'title'); },
+      summary: function () { return pickLocalized(raw, 'summary'); },
+      readTime: function () { return pickLocalized(raw, 'read_time'); },
+      tags: function () {
+        var tags = raw['tags_' + appLang()] || raw.tags_ar || raw.tags_en;
+        return Array.isArray(tags) ? tags : [];
+      },
+      content: function () {
+        var blocks = raw['content_' + appLang()] || raw.content_ar || raw.content_en;
+        return Array.isArray(blocks) ? blocks : [];
+      }
+    };
+  }
+
+  /* Labels come from the active language; keys come from tags_en so the
+     active tag stays valid when the language changes. */
+  function postTagPairs(post) {
+    var ar = Array.isArray(post.raw.tags_ar) ? post.raw.tags_ar : [];
+    var en = Array.isArray(post.raw.tags_en) ? post.raw.tags_en : [];
+    var count = Math.max(ar.length, en.length);
+    var pairs = [];
+    for (var i = 0; i < count; i += 1) {
+      var key = en[i] || ar[i] || '';
+      if (!key) continue;
+      var label = appLang() === 'ar' ? (ar[i] || en[i]) : (en[i] || ar[i]);
+      pairs.push({ key: String(key), label: String(label || key) });
+    }
+    return pairs;
+  }
+
+  function formatPostDate(value) {
+    var parts = String(value || '').split('-');
+    var year = parseInt(parts[0], 10);
+    var month = parseInt(parts[1], 10);
+    var day = parseInt(parts[2], 10);
+    if (!year || !month || !day) return value || '';
+
+    try {
+      return new Intl.DateTimeFormat(appLang() === 'ar' ? 'ar-u-nu-latn' : 'en-US', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+        timeZone: 'UTC'
+      }).format(new Date(Date.UTC(year, month - 1, day)));
+    } catch (e) {
+      return year + '/' + (month < 10 ? '0' + month : String(month)) + '/' + (day < 10 ? '0' + day : String(day));
+    }
+  }
+
+  function normalizeSearchText(value) {
+    return String(value || '').toLowerCase().trim()
+      .replace(/[\u064B-\u0652\u0640]/g, '')
+      .replace(/[\u0623\u0625\u0622]/g, '\u0627')
+      .replace(/\u0649/g, '\u064A')
+      .replace(/\u0629/g, '\u0647')
+      .replace(/\s+/g, ' ');
+  }
+
+  function getPostById(id) {
+    for (var i = 0; i < postsState.items.length; i += 1) {
+      if (postsState.items[i].id === id) return postsState.items[i];
+    }
+    return null;
+  }
+
+  function getVisiblePosts() {
+    var query = normalizeSearchText(postsState.query);
+
+    return postsState.items.filter(function (post) {
+      if (postsState.tag !== 'all') {
+        var keys = postTagPairs(post).map(function (pair) { return pair.key; });
+        if (keys.indexOf(postsState.tag) === -1) return false;
+      }
+      if (!query) return true;
+      var haystack = normalizeSearchText(post.title() + ' ' + post.summary());
+      return haystack.indexOf(query) !== -1;
+    });
+  }
+
+  function updatePostsStatus() {
+    if (!postsStatus) return;
+    var count = postsState.visible.length;
+    postsStatus.textContent = count === 0 ? tr('posts.empty') : tr('posts.status') + String(count);
+  }
+
+  function postTriggerFor(id) {
+    var trigger = null;
+    Array.prototype.forEach.call(postsGrid ? postsGrid.querySelectorAll('[data-post-id]') : [], function (card) {
+      if (card.getAttribute('data-post-id') !== id) return;
+      trigger = card.querySelector('.post-card__read');
+    });
+    return trigger;
+  }
+
+  function renderPostTags() {
+    if (!postsTagsEl) return;
+
+    var tags = [];
+    var seen = {};
+    postsState.items.forEach(function (post) {
+      postTagPairs(post).forEach(function (pair) {
+        if (seen[pair.key]) return;
+        seen[pair.key] = true;
+        tags.push(pair);
+      });
+    });
+
+    if (postsState.tag !== 'all' && !seen[postsState.tag]) postsState.tag = 'all';
+
+    postsTagsEl.innerHTML = '';
+
+    function addTab(key, label, i18nKey) {
+      var button = doc.createElement('button');
+      button.type = 'button';
+      button.className = 'filter-tab';
+      button.setAttribute('data-post-tag', key);
+      button.setAttribute('aria-pressed', postsState.tag === key ? 'true' : 'false');
+
+      var span = doc.createElement('span');
+      span.textContent = label;
+      if (i18nKey) span.setAttribute('data-i18n', i18nKey);
+      button.appendChild(span);
+
+      button.addEventListener('click', function () {
+        postsState.tag = key;
+        Array.prototype.forEach.call(postsTagsEl.querySelectorAll('[data-post-tag]'), function (tab) {
+          tab.setAttribute('aria-pressed', tab.getAttribute('data-post-tag') === key ? 'true' : 'false');
+        });
+        renderPostCards();
+      });
+
+      postsTagsEl.appendChild(button);
+    }
+
+    addTab('all', tr('posts.filter.all'), 'posts.filter.all');
+    tags.forEach(function (pair) { addTab(pair.key, pair.label); });
+  }
+
+  function renderPostCards() {
+    if (!postsGrid || !postsTemplate || !postsTemplate.content) return;
+
+    postsState.visible = getVisiblePosts();
+    postsGrid.innerHTML = '';
+
+    postsState.visible.forEach(function (post) {
+      var card = postsTemplate.content.firstElementChild.cloneNode(true);
+      card.setAttribute('data-post-id', post.id);
+
+      var image = card.querySelector('.post-card__media img');
+      if (image) {
+        image.src = post.cover_image;
+        image.alt = post.title();
+      }
+
+      var tagsBox = card.querySelector('.post-card__tags');
+      if (tagsBox) {
+        postTagPairs(post).forEach(function (pair) {
+          var chip = doc.createElement('span');
+          chip.className = 'chip post-tag';
+          chip.textContent = pair.label;
+          tagsBox.appendChild(chip);
+        });
+      }
+
+      setText(card.querySelector('.post-card__title'), post.title());
+      setText(card.querySelector('.post-card__summary'), post.summary());
+
+      var date = card.querySelector('.post-card__date');
+      if (date) date.setAttribute('datetime', post.date);
+      setText(card.querySelector('.post-card__date-value'), formatPostDate(post.date));
+      setText(card.querySelector('.post-card__readtime-value'), post.readTime());
+
+      var read = card.querySelector('.post-card__read');
+      if (read) {
+        setText(card.querySelector('.post-card__read-label'), tr('posts.read'));
+        read.setAttribute('aria-label', tr('posts.read') + ': ' + post.title());
+        read.addEventListener('click', function () { openPost(post.id, read); });
+      }
+
+      postsGrid.appendChild(card);
+    });
+
+    if (postsEmpty) postsEmpty.hidden = postsState.visible.length > 0;
+    updatePostsStatus();
+
+    if (postModal && !postModal.hidden && postsState.openId) {
+      var refreshedTrigger = postTriggerFor(postsState.openId);
+      if (refreshedTrigger) postLastFocused = refreshedTrigger;
+    }
+  }
+
+  function resetPostCopy() {
+    if (postCopyTimer) {
+      window.clearTimeout(postCopyTimer);
+      postCopyTimer = null;
+    }
+    if (postCopyBtn) postCopyBtn.classList.remove('is-copied');
+    if (postCopyStatus) {
+      postCopyStatus.textContent = '';
+      postCopyStatus.classList.remove('is-error');
+    }
+    var label = postCopyBtn ? postCopyBtn.querySelector('.reader__copy-label') : null;
+    if (label) label.textContent = tr('posts.modal.copy');
+  }
+
+  function fillPostModal(post) {
+    if (!postModal || !post) return;
+
+    var tagsBox = doc.getElementById('postModalTags');
+    if (tagsBox) {
+      tagsBox.innerHTML = '';
+      postTagPairs(post).forEach(function (pair) {
+        var chip = doc.createElement('span');
+        chip.className = 'chip post-tag';
+        chip.textContent = pair.label;
+        tagsBox.appendChild(chip);
+      });
+    }
+
+    setText(doc.getElementById('postModalTitle'), post.title());
+    setText(doc.getElementById('postModalSummary'), post.summary());
+    setText(doc.getElementById('postModalReadTime'), post.readTime());
+
+    var date = doc.getElementById('postModalDate');
+    if (date) {
+      date.setAttribute('datetime', post.date);
+      date.textContent = formatPostDate(post.date);
+    }
+
+    var cover = doc.getElementById('postModalCover');
+    if (cover) {
+      cover.src = post.cover_image;
+      cover.alt = post.title();
+    }
+
+    var body = doc.getElementById('postModalBody');
+    if (body) {
+      body.innerHTML = '';
+      post.content().forEach(function (block) {
+        if (!block) return;
+        var el;
+
+        if (block.type === 'heading') {
+          el = doc.createElement('h3');
+          el.textContent = block.text || '';
+        } else if (block.type === 'code') {
+          el = doc.createElement('pre');
+          el.setAttribute('dir', 'ltr');
+          var code = doc.createElement('code');
+          code.textContent = block.text || '';
+          el.appendChild(code);
+        } else if (block.type === 'list') {
+          el = doc.createElement('ul');
+          (Array.isArray(block.items) ? block.items : []).forEach(function (item) {
+            var li = doc.createElement('li');
+            li.textContent = item;
+            el.appendChild(li);
+          });
+        } else if (block.type === 'quote') {
+          el = doc.createElement('blockquote');
+          el.textContent = block.text || '';
+        } else {
+          el = doc.createElement('p');
+          el.textContent = block.text || '';
+        }
+
+        body.appendChild(el);
+      });
+      body.hidden = body.children.length === 0;
+    }
+  }
+
+  function parsePostHash(hash) {
+    var match = /^#post=([^&]+)$/.exec(hash || '');
+    if (!match) return null;
+    try { return decodeURIComponent(match[1]); }
+    catch (e) { return match[1]; }
+  }
+
+  function openPost(id, trigger, options) {
+    options = options || {};
+    if (!postModal) return;
+
+    var post = getPostById(id);
+    if (!post) return;
+
+    var wasOpen = !postModal.hidden;
+    postsState.openId = id;
+
+    if (!wasOpen) postLastFocused = trigger || doc.activeElement;
+
+    fillPostModal(post);
+    resetPostCopy();
+
+    if (!wasOpen) {
+      postModal.hidden = false;
+      root.classList.add('modal-open');
+      var closeButton = postModal.querySelector('.modal__close');
+      if (closeButton) closeButton.focus();
+    } else if (!postModal.contains(doc.activeElement)) {
+      var cb = postModal.querySelector('.modal__close');
+      if (cb) cb.focus();
+    }
+
+    if (postReaderScroll) postReaderScroll.scrollTop = 0;
+
+    var hash = '#post=' + encodeURIComponent(id);
+    if (options.fromHistory) {
+      postsState.pushed = false;
+    } else {
+      postsState.pushed = true;
+      if (window.history && history.pushState && location.hash !== hash) {
+        history.pushState({ portfolioPost: id }, '', hash);
+      }
+    }
+  }
+
+  function closePost(options) {
+    options = options || {};
+    if (!postModal || postModal.hidden) return;
+
+    var wasPushed = postsState.pushed;
+
+    postModal.hidden = true;
+    root.classList.remove('modal-open');
+    postsState.openId = null;
+    postsState.pushed = false;
+    resetPostCopy();
+
+    var returnTo = postLastFocused;
+    postLastFocused = null;
+    if (returnTo && typeof returnTo.focus === 'function' && doc.contains(returnTo)) returnTo.focus();
+
+    if (options.fromHistory) return;
+
+    if (wasPushed && window.history && history.back) {
+      /* Removes the entry we pushed, so Back stays symmetric. */
+      history.back();
+    } else if (parsePostHash(location.hash) && window.history && history.replaceState) {
+      /* Deep-linked entry: clear the hash without adding a history entry. */
+      history.replaceState(null, '', location.pathname + location.search);
+    }
+  }
+
+  function handlePostLocation() {
+    if (!postsState.ready) return;
+
+    var id = parsePostHash(location.hash);
+
+    if (id) {
+      if (postsState.openId === id) return;
+      if (!getPostById(id)) {
+        if (window.history && history.replaceState) {
+          history.replaceState(null, '', location.pathname + location.search);
+        }
+        return;
+      }
+      openPost(id, postTriggerFor(id), { fromHistory: true });
+    } else if (postsState.openId) {
+      closePost({ fromHistory: true });
+    }
+  }
+
+  function fallbackCopyText(text) {
+    try {
+      var area = doc.createElement('textarea');
+      area.value = text;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.top = '-1000px';
+      area.style.opacity = '0';
+      doc.body.appendChild(area);
+      area.select();
+      var ok = doc.execCommand('copy');
+      doc.body.removeChild(area);
+      return !!ok;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function showCopyFeedback(ok) {
+    if (postCopyTimer) {
+      window.clearTimeout(postCopyTimer);
+      postCopyTimer = null;
+    }
+
+    var label = postCopyBtn ? postCopyBtn.querySelector('.reader__copy-label') : null;
+    if (postCopyBtn) postCopyBtn.classList.toggle('is-copied', ok);
+    if (label) label.textContent = ok ? tr('posts.modal.copied') : tr('posts.modal.copy');
+
+    if (postCopyStatus) {
+      /* Clear first so screen readers announce the same message again. */
+      postCopyStatus.textContent = '';
+      postCopyStatus.classList.toggle('is-error', !ok);
+      var message = ok ? tr('posts.modal.copyStatus') : tr('posts.modal.copyError');
+      window.setTimeout(function () {
+        if (postCopyStatus) postCopyStatus.textContent = message;
+      }, 40);
+    }
+
+    postCopyTimer = window.setTimeout(function () {
+      if (postCopyBtn) postCopyBtn.classList.remove('is-copied');
+      if (label) label.textContent = tr('posts.modal.copy');
+      if (postCopyStatus) {
+        postCopyStatus.textContent = '';
+        postCopyStatus.classList.remove('is-error');
+      }
+      postCopyTimer = null;
+    }, 3000);
+  }
+
+  function copyPostLink() {
+    var url = location.href;
+
+    function fallback() {
+      showCopyFeedback(fallbackCopyText(url));
+    }
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(
+        function () { showCopyFeedback(true); },
+        fallback
+      );
+    } else {
+      fallback();
+    }
+  }
+
+  if (postSearch) {
+    postSearch.addEventListener('input', function () {
+      postsState.query = postSearch.value;
+      if (postSearchClear) postSearchClear.hidden = postSearch.value.length === 0;
+      renderPostCards();
+    });
+  }
+
+  if (postSearchClear && postSearch) {
+    postSearchClear.addEventListener('click', function () {
+      postSearch.value = '';
+      postsState.query = '';
+      postSearchClear.hidden = true;
+      renderPostCards();
+      postSearch.focus();
+    });
+  }
+
+  if (postModal) {
+    Array.prototype.forEach.call(postModal.querySelectorAll('[data-post-close]'), function (el) {
+      el.addEventListener('click', function () { closePost(); });
+    });
+
+    if (postCopyBtn) postCopyBtn.addEventListener('click', copyPostLink);
+
+    doc.addEventListener('keydown', function (event) {
+      if (postModal.hidden) return;
+
+      if (event.key === 'Escape' || event.key === 'Esc') {
+        event.preventDefault();
+        closePost();
+        return;
+      }
+
+      trapTabKey(event, postModal);
+    });
+
+    window.addEventListener('popstate', handlePostLocation);
+    window.addEventListener('hashchange', handlePostLocation);
+  }
+
+  function initPosts(rawItems) {
+    postsState.items = rawItems.map(normalizePost).filter(Boolean);
+    postsState.ready = true;
+
+    if (postsGrid) postsGrid.setAttribute('aria-busy', 'false');
+
+    renderPostTags();
+    renderPostCards();
+
+    /* Open a shared deep link once the posts are ready. */
+    var deepId = parsePostHash(location.hash);
+    if (deepId) {
+      if (getPostById(deepId)) openPost(deepId, postTriggerFor(deepId), { fromHistory: true });
+      else if (window.history && history.replaceState) {
+        history.replaceState(null, '', location.pathname + location.search);
+      }
+    }
+  }
+
+  function bootPosts() {
+    if (!postsGrid) return;
+
+    if (!window.fetch || window.location.protocol === 'file:') {
+      initPosts(POSTS_FALLBACK);
+      return;
+    }
+
+    window.fetch('data/posts.json', { cache: 'no-cache' })
+      .then(function (response) {
+        if (!response.ok) throw new Error('posts.json ' + response.status);
+        return response.json();
+      })
+      .then(function (data) {
+        var items = Array.isArray(data) ? data : (data && data.items);
+        if (!items || !items.length) throw new Error('posts data is empty');
+        initPosts(items);
+      })
+      .catch(function () {
+        initPosts(POSTS_FALLBACK);
+      });
+  }
+
+  doc.addEventListener('languagechange', function () {
+    if (!postsState.ready) return;
+
+    var openId = postsState.openId;
+    renderPostTags();
+    renderPostCards();
+
+    if (postModal && !postModal.hidden && openId) {
+      var post = getPostById(openId);
+      if (post) {
+        fillPostModal(post);
+        resetPostCopy();
+      }
+    }
+  });
+
+  bootPosts();
+
+  /* =======================================================
+     11. Contact: platform links, copy email, quick form
+     ======================================================= */
+
+  var SOCIAL_ORDER = ['scholar', 'orcid', 'github', 'linkedin', 'youtube', 'instagram', 'tiktok', 'telegram', 'telegram_channel', 'website'];
+
+  var SOCIAL_ICONS = {
+    scholar: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 2 9l10 5 10-5-10-5Z"></path><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"></path></svg>',
+    orcid: '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-2.1 4.6a1.15 1.15 0 1 1 0 2.3 1.15 1.15 0 0 1 0-2.3ZM8.8 9.7h2.1v8.1H8.8V9.7Zm4.3 0h3.1c2.3 0 3.6 1.4 3.6 4s-1.4 4.1-3.6 4.1h-3.1V9.7Zm2 1.7v4.7h1c1.3 0 1.9-.8 1.9-2.4 0-1.5-.6-2.3-1.9-2.3h-1Z"></path></svg>',
+    github: '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"></path></svg>',
+    linkedin: '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9h4v12H3zM10 9h3.8v1.7h.05c.53-.95 1.83-1.95 3.77-1.95 4.03 0 4.78 2.5 4.78 5.75V21h-4v-5.6c0-1.34-.03-3.06-1.9-3.06-1.9 0-2.2 1.45-2.2 2.96V21h-4z"></path></svg>',
+    youtube: '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M21.6 7.2a2.8 2.8 0 0 0-2-2C17.9 4.8 12 4.8 12 4.8s-5.9 0-7.6.4a2.8 2.8 0 0 0-2 2A29 29 0 0 0 2 12a29 29 0 0 0 .4 4.8 2.8 2.8 0 0 0 2 2c1.7.4 7.6.4 7.6.4s5.9 0 7.6-.4a2.8 2.8 0 0 0 2-2A29 29 0 0 0 22 12a29 29 0 0 0-.4-4.8ZM10 15.2V8.8l5.5 3.2Z"></path></svg>',
+    instagram: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17" cy="7" r="1" fill="currentColor" stroke="none"></circle></svg>',
+    tiktok: '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M16.5 3h-2.6v11.2a2.6 2.6 0 1 1-2.6-2.6c.3 0 .5 0 .8.1V9a5.3 5.3 0 1 0 4.4 5.2V8.6a5.6 5.6 0 0 0 3.3 1.1V7.1a3.3 3.3 0 0 1-3.3-3.3Z"></path></svg>',
+    telegram: '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M21.4 4.3a1 1 0 0 0-1-.2L2.9 11.4c-.8.3-.8 1.4 0 1.7l4.3 1.4 1.7 5.1c.2.7 1.1.9 1.6.4l2.3-2.3 4.4 3.2c.6.4 1.4.1 1.6-.6l3-14.9a1 1 0 0 0-.4-1.1ZM9.1 14.2l8-6.7-6.2 7.4-.2 3.1-1.6-3.8Z"></path></svg>',
+    telegram_channel: '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M21.4 4.3a1 1 0 0 0-1-.2L2.9 11.4c-.8.3-.8 1.4 0 1.7l4.3 1.4 1.7 5.1c.2.7 1.1.9 1.6.4l2.3-2.3 4.4 3.2c.6.4 1.4.1 1.6-.6l3-14.9a1 1 0 0 0-.4-1.1ZM9.1 14.2l8-6.7-6.2 7.4-.2 3.1-1.6-3.8Z"></path></svg>',
+    website: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"></path></svg>'
+  };
+
+  function renderContactSocial(social) {
+    var list = doc.getElementById('contactSocial');
+    if (!list) return;
+
+    var data = (social && typeof social === 'object') ? social : {};
+    list.innerHTML = '';
+
+    SOCIAL_ORDER.forEach(function (key) {
+      var url = data[key];
+      if (!url) return;
+
+      var item = doc.createElement('li');
+      var link = doc.createElement('a');
+      link.className = 'social__link contact-social__link';
+      link.href = url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.setAttribute('aria-label', tr('social.' + key));
+      link.innerHTML = SOCIAL_ICONS[key] || SOCIAL_ICONS.website;
+
+      item.appendChild(link);
+      list.appendChild(item);
+    });
+  }
+
+  function setContactEndpoint(endpoint) {
+    contactEndpoint = typeof endpoint === 'string' ? endpoint.trim() : '';
+    var note = doc.getElementById('cfNote');
+    if (note) note.hidden = !!contactEndpoint;
+  }
+
+  /* ---------- Copy email ---------- */
+  var emailCopyBtn = doc.getElementById('emailCopyBtn');
+  var emailCopyStatus = doc.getElementById('emailCopyStatus');
+  var emailCopyTimer = null;
+
+  function resetEmailCopy() {
+    if (emailCopyTimer) {
+      window.clearTimeout(emailCopyTimer);
+      emailCopyTimer = null;
+    }
+    if (emailCopyBtn) emailCopyBtn.classList.remove('is-copied');
+    if (emailCopyStatus) {
+      emailCopyStatus.textContent = '';
+      emailCopyStatus.classList.remove('is-error');
+    }
+    var label = emailCopyBtn ? emailCopyBtn.querySelector('.contact-email__copy-label') : null;
+    if (label) label.textContent = tr('contact.copy');
+  }
+
+  function showEmailCopyFeedback(ok) {
+    if (emailCopyTimer) {
+      window.clearTimeout(emailCopyTimer);
+      emailCopyTimer = null;
+    }
+
+    var label = emailCopyBtn ? emailCopyBtn.querySelector('.contact-email__copy-label') : null;
+    if (emailCopyBtn) emailCopyBtn.classList.toggle('is-copied', ok);
+    if (label) label.textContent = ok ? tr('contact.copied') : tr('contact.copy');
+
+    if (emailCopyStatus) {
+      emailCopyStatus.textContent = '';
+      emailCopyStatus.classList.toggle('is-error', !ok);
+      var message = ok ? tr('contact.copyStatus') : tr('contact.copyError');
+      window.setTimeout(function () {
+        if (emailCopyStatus) emailCopyStatus.textContent = message;
+      }, 40);
+    }
+
+    emailCopyTimer = window.setTimeout(resetEmailCopy, 3000);
+  }
+
+  function copyEmail() {
+    var email = (profileState.data && profileState.data.email) || '';
+    if (!email) {
+      showEmailCopyFeedback(false);
+      return;
+    }
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(email).then(
+        function () { showEmailCopyFeedback(true); },
+        function () { showEmailCopyFeedback(fallbackCopyText(email)); }
+      );
+    } else {
+      showEmailCopyFeedback(fallbackCopyText(email));
+    }
+  }
+
+  if (emailCopyBtn) emailCopyBtn.addEventListener('click', copyEmail);
+
+  /* ---------- Quick contact form ---------- */
+  var contactForm = doc.getElementById('contactForm');
+  var cfStatus = doc.getElementById('cfStatus');
+  var cfSubmit = doc.getElementById('cfSubmit');
+  var contactSending = false;
+
+  var CF_FIELDS = [
+    { name: 'name', id: 'cfName', min: 2, message: 'contact.form.nameShort' },
+    { name: 'email', id: 'cfEmail', email: true, message: 'contact.form.emailInvalid' },
+    { name: 'subject', id: 'cfSubject', min: 3, message: 'contact.form.subjectShort' },
+    { name: 'message', id: 'cfMessage', min: 10, message: 'contact.form.messageShort' }
+  ];
+
+  function cfInput(field) { return doc.getElementById(field.id); }
+  function cfError(field) { return doc.getElementById(field.id + 'Error'); }
+
+  function validateField(field) {
+    var input = cfInput(field);
+    if (!input) return '';
+
+    var value = input.value.trim();
+    var message = '';
+
+    if (!value) {
+      message = tr('contact.form.required');
+    } else if (field.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value)) {
+      message = tr(field.message);
+    } else if (field.min && value.length < field.min) {
+      message = tr(field.message);
+    }
+
+    var error = cfError(field);
+    if (error) error.textContent = message;
+    input.setAttribute('aria-invalid', message ? 'true' : 'false');
+    input.classList.toggle('is-invalid', !!message);
+
+    return message;
+  }
+
+  function setFormStatus(message, kind) {
+    if (!cfStatus) return;
+    cfStatus.textContent = '';
+    cfStatus.classList.remove('is-success', 'is-error');
+    if (kind) cfStatus.classList.add(kind);
+    if (!message) return;
+
+    window.setTimeout(function () {
+      if (cfStatus) cfStatus.textContent = message;
+    }, 40);
+  }
+
+  function setSending(on) {
+    contactSending = on;
+    if (!cfSubmit) return;
+    cfSubmit.disabled = on;
+    var label = cfSubmit.querySelector('.contact-form__submit-label');
+    if (label) label.textContent = on ? tr('contact.form.sending') : tr('contact.form.submit');
+  }
+
+  function buildMailto(values, email) {
+    var body = values.message + '\n\n— ' + values.name + '\n' + values.email;
+    return 'mailto:' + email +
+      '?subject=' + encodeURIComponent(values.subject) +
+      '&body=' + encodeURIComponent(body);
+  }
+
+  function sendToEndpoint(values) {
+    setSending(true);
+    setFormStatus('', null);
+
+    window.fetch(contactEndpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({
+        name: values.name,
+        email: values.email,
+        subject: values.subject,
+        message: values.message,
+        _subject: values.subject
+      })
+    }).then(function (response) {
+      if (!response.ok) throw new Error('form ' + response.status);
+      setSending(false);
+      contactForm.reset();
+      CF_FIELDS.forEach(function (field) {
+        var input = cfInput(field);
+        if (input) {
+          input.classList.remove('is-invalid');
+          input.removeAttribute('aria-invalid');
+        }
+        var error = cfError(field);
+        if (error) error.textContent = '';
+      });
+      setFormStatus(tr('contact.form.success'), 'is-success');
+    }).catch(function () {
+      setSending(false);
+      setFormStatus(tr('contact.form.error'), 'is-error');
+    });
+  }
+
+  if (contactForm) {
+    CF_FIELDS.forEach(function (field) {
+      var input = cfInput(field);
+      if (!input) return;
+
+      input.addEventListener('blur', function () { validateField(field); });
+      input.addEventListener('input', function () {
+        if (input.getAttribute('aria-invalid') === 'true') validateField(field);
+      });
+    });
+
+    contactForm.addEventListener('submit', function (event) {
+      event.preventDefault();
+      if (contactSending) return;
+
+      var values = {};
+      var firstInvalid = null;
+
+      CF_FIELDS.forEach(function (field) {
+        var input = cfInput(field);
+        values[field.name] = input ? input.value.trim() : '';
+        if (validateField(field) && !firstInvalid) firstInvalid = input;
+      });
+
+      if (firstInvalid) {
+        setFormStatus(tr('contact.form.invalid'), 'is-error');
+        firstInvalid.focus();
+        return;
+      }
+
+      var email = (profileState.data && profileState.data.email) || '';
+
+      if (!contactEndpoint) {
+        if (!email) {
+          setFormStatus(tr('contact.form.error'), 'is-error');
+          return;
+        }
+        window.location.href = buildMailto(values, email);
+        setFormStatus(tr('contact.form.mailtoStatus'), 'is-success');
+        return;
+      }
+
+      sendToEndpoint(values);
+    });
+  }
+
+  /* ---------- Back to top ---------- */
+  var backToTop = doc.getElementById('backToTop');
+
+  if (backToTop) {
+    backToTop.addEventListener('click', function () {
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+
+      var home = doc.getElementById('home');
+      if (home) {
+        home.setAttribute('tabindex', '-1');
+        home.focus({ preventScroll: true });
+      }
+    });
+  }
+
+  /* ---------- Re-render contact text on language change ---------- */
+  doc.addEventListener('languagechange', function () {
+    if (!profileState.data) return;
+
+    applyProfileTexts();
+    renderContactSocial(profileState.data.social);
+    resetEmailCopy();
+
+    if (cfSubmit && !contactSending) {
+      var label = cfSubmit.querySelector('.contact-form__submit-label');
+      if (label) label.textContent = tr('contact.form.submit');
+    }
+
+    CF_FIELDS.forEach(function (field) {
+      var input = cfInput(field);
+      if (input && input.getAttribute('aria-invalid') === 'true') validateField(field);
+    });
+  });
+
+  /* =======================================================
+     12. Keep menu labels correct after language change
+     ======================================================= */
+  doc.addEventListener('languagechange', function () {
+    if (!menuToggle || !nav) return;
+    var isOpen = nav.classList.contains('is-open');
+    var key = isOpen ? 'nav.menuClose' : 'nav.menuOpen';
+    menuToggle.setAttribute('data-i18n-aria', key);
+    if (window.I18N) {
+      menuToggle.setAttribute('aria-label', window.I18N.t(key, window.I18N.getLanguage()));
+    }
+  });
+
+  /* Offline / file://: hydrate the static markup from the built-in profile. */
+  if (profileUseFallback) applyProfile(PROFILE_FALLBACK);
+
+  /* Expose a tiny namespace for future steps (apps/posts rendering) */
+  window.Portfolio = {
+    version: '1.0.0',
+    applyProfile: applyProfile
+  };
+
+})();
