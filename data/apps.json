@@ -2,6 +2,33 @@
   "version": 2,
   "items": [
     {
+      "id": "teacher-bag-mobile",
+      "title_ar": "حقيبة المعلم للهاتف",
+      "title_en": "Teacher Bag Mobile",
+      "description_ar": "تطبيق أندرويد تعليمي يجمع أدوات التنظيم والمتابعة اليومية للمعلمين في واجهة عربية بسيطة وسريعة",
+      "description_en": "An educational Android app that brings together daily organization and classroom tracking tools for teachers in a clean interface.",
+      "version": "v1.0.0",
+      "category_key": "educational",
+      "category_ar": "أدوات تعليمية",
+      "category_en": "Educational",
+      "icon": "assets/images/apps/teacher-bag-mobile-icon.jpg",
+      "screenshots": [],
+      "github_repo": "",
+      "download_url": "https://www.mediafire.com/file/vjoaxsjvmats3y0/s1-1.0.0-1.apk/file",
+      "file_size": "48.2 MB",
+      "install_steps_ar": [
+        "1. حمّل ملف APK من رابط التحميل المباشر.",
+        "2. افتح الملف من مجلد التنزيلات وفعّل خيار «السماح بالتثبيت من هذا المصدر» إذا طُلب ذلك.",
+        "3. اضغط «تثبيت» وانتظر اكتمال العملية ثم افتح التطبيق."
+      ],
+      "install_steps_en": [
+        "1. Download the APK file from the direct download link.",
+        "2. Open it from Downloads and allow installation from this source if prompted.",
+        "3. Tap Install, wait for completion, and launch the app.",
+        "```"
+      ]
+    },
+    {
       "id": "teacher-bag",
       "title_ar": "حقيبة المعلم",
       "title_en": "Teacher Bag",
