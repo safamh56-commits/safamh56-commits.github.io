@@ -2,35 +2,6 @@
   "version": 2,
   "items": [
     {
-      "id": "test",
-      "title_ar": "تجريبي",
-      "title_en": "test",
-      "summary_ar": "تجريبي",
-      "summary_en": "test",
-      "content_ar": [
-        {
-          "type": "heading",
-          "text": "test"
-        }
-      ],
-      "content_en": [
-        {
-          "type": "heading",
-          "text": "تجريبي"
-        }
-      ],
-      "date": "2026-12-23",
-      "read_time_ar": "3 دقائق قراءة",
-      "read_time_en": "3 min read",
-      "tags_ar": [
-        "(تجريبي)"
-      ],
-      "tags_en": [
-        "(test)"
-      ],
-      "cover_image": "assets/images/post-test-cover.jpg"
-    },
-    {
       "id": "about-safa",
       "title_ar": "نبذة عني: الذكاء الاصطناعي وتطوير التطبيقات",
       "title_en": "About Me: Artificial Intelligence and App Development",
