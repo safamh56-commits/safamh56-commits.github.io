@@ -12,7 +12,13 @@
       "category_ar": "أدوات تعليمية",
       "category_en": "Educational",
       "icon": "assets/images/apps/teacher-bag-mobile-icon.jpg",
-      "screenshots": [],
+      "screenshots": [
+        "assets/images/apps/teacher-bag-mobile-1.jpg",
+        "assets/images/apps/teacher-bag-mobile-2.jpg",
+        "assets/images/apps/teacher-bag-mobile-3.jpg",
+        "assets/images/apps/teacher-bag-mobile-4.jpg",
+        "assets/images/apps/teacher-bag-mobile-5.jpg"
+      ],
       "github_repo": "",
       "download_url": "https://www.mediafire.com/file/vjoaxsjvmats3y0/s1-1.0.0-1.apk/file",
       "file_size": "48.2 MB",
