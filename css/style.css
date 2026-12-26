@@ -18,6 +18,7 @@
 
   --border: #E2E8F0;
   --border-strong: #CBD5E1;
+  --media-bg: #E4EAF2;
 
   --header-h: 76px;
   --container: 1180px;
@@ -165,7 +166,11 @@ main {
   display: inline-flex;
   align-items: center;
   gap: 11px;
-  flex-shrink: 0;
+  flex: 0 0 auto;
+  /* The brand alone absorbs free space, so nav + actions always sit on the
+     far inline-end edge in both RTL and LTR — even when the nav leaves flow
+     and becomes a fixed dropdown at <=900px. */
+  margin-inline-end: auto;
   padding-block: 6px;
 }
 
@@ -216,8 +221,12 @@ main {
   letter-spacing: 0.01em;
 }
 
-/* Navigation */
-.nav { margin-inline-start: auto; }
+/* Navigation — no auto margin here: it must stay a plain flex item on desktop
+   and leave no in-flow gap when it turns into a fixed dropdown on mobile. */
+.nav {
+  flex: 0 0 auto;
+  margin-inline-start: 0;
+}
 
 .nav__list {
   display: flex;
@@ -249,11 +258,12 @@ main {
   display: flex;
   align-items: center;
   gap: 8px;
-  flex-shrink: 0;
+  flex: 0 0 auto;
 }
 
 .lang-toggle {
   display: inline-flex;
+  flex: 0 0 auto;
   align-items: center;
   gap: 7px;
   height: 40px;
@@ -279,6 +289,7 @@ main {
 
 .menu-toggle {
   display: none;
+  flex: 0 0 auto;
   place-items: center;
   width: 42px;
   height: 42px;
@@ -1057,31 +1068,178 @@ html.modal-open body { overflow: hidden; }
   color: var(--ink-2);
 }
 
+/* ----- App screenshot gallery (details stage + lightbox state) ----- */
 .modal__gallery { margin-block-start: 24px; }
 
-.modal__stage {
-  aspect-ratio: 16 / 10;
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  overflow: hidden;
-  background: var(--bg-soft);
-}
-.modal__stage img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.modal__gallery-view {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
 }
 
+/* Details-mode preview. The ratio comes from the image's real naturalWidth /
+   naturalHeight (set by JS as --media-ratio), so portrait shots render tall
+   and narrow, landscape shots use the full column, and nothing is cropped. */
+.modal__stage {
+  --media-ratio: 1.6;
+  --media-max-h: min(64vh, 620px);
+  position: relative;
+  width: min(100%, calc(var(--media-max-h) * var(--media-ratio)));
+  max-width: 100%;
+  aspect-ratio: var(--media-ratio);
+  max-height: var(--media-max-h);
+  margin-inline: auto;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--media-bg);
+  overflow: hidden;
+}
+.modal__stage:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+}
+
+.modal__surface {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+.modal__stage img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: center;
+  -webkit-user-drag: none;
+  user-select: none;
+  transition: opacity 0.2s var(--ease);
+}
+.modal__gallery-view[data-state="error"] .modal__stage img { opacity: 0; }
+.modal__gallery-view[data-state="error"] .modal__open-viewer { display: none; }
+
+.modal__open-viewer[disabled] { cursor: default; }
+
+/* Whole preview is a button that opens the lightbox viewer. */
+.modal__open-viewer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  cursor: zoom-in;
+  -webkit-tap-highlight-color: transparent;
+}
+.modal__open-viewer:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+  border-radius: inherit;
+}
+.modal__expand-hint {
+  position: absolute;
+  inset-block-end: 10px;
+  inset-inline-end: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--ink-2);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: 0 6px 16px -10px rgba(15, 23, 42, 0.55);
+  transition: color 0.2s var(--ease), background-color 0.2s var(--ease), transform 0.2s var(--ease);
+}
+.modal__open-viewer:hover .modal__expand-hint,
+.modal__open-viewer:focus-visible .modal__expand-hint {
+  color: var(--accent);
+  background: #fff;
+  transform: translateY(-1px);
+}
+
+/* Loading / error overlay */
+.modal__status {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px;
+  pointer-events: none;
+  text-align: center;
+}
+.modal__gallery-view[data-state="loading"] .modal__status {
+  display: flex;
+  animation: statusIn 0.18s var(--ease) 0.14s both;
+}
+.modal__gallery-view[data-state="error"] .modal__status { display: flex; }
+@keyframes statusIn { from { opacity: 0; } to { opacity: 1; } }
+.modal__status-spinner {
+  width: 24px;
+  height: 24px;
+  border: 2.5px solid var(--border-strong);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: mediaSpin 0.8s linear infinite;
+}
+@keyframes mediaSpin { to { transform: rotate(360deg); } }
+.modal__gallery-view[data-state="error"] .modal__status-spinner { display: none; }
+.modal__status-text {
+  max-width: 90%;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--ink-2);
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.5;
+  box-shadow: 0 8px 18px -12px rgba(15, 23, 42, 0.55);
+}
+.modal__status-text:empty { display: none; }
+.modal__gallery-view[data-state="error"] .modal__status-text {
+  border: 1px solid #FECACA;
+  background: #FEF2F2;
+  color: #B91C1C;
+}
+.modal__status-retry {
+  pointer-events: auto;
+  height: 34px;
+  margin-block-start: 2px;
+}
+.modal__status-retry[hidden] { display: none; }
+
+/* Thumbnail strip (shared by details mode and the lightbox) */
 .modal__thumbs {
   display: flex;
   gap: 8px;
+  width: 100%;
   margin-block-start: 10px;
   padding-block-end: 4px;
   overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
 }
 .modal__thumbs:empty { display: none; }
 
 .modal__thumb {
+  position: relative;
   flex: 0 0 auto;
   width: 92px;
   aspect-ratio: 16 / 10;
@@ -1089,20 +1247,287 @@ html.modal-open body { overflow: hidden; }
   border: 2px solid transparent;
   border-radius: 10px;
   overflow: hidden;
-  background: var(--bg-soft);
+  background: var(--media-bg);
   opacity: 0.62;
-  transition: opacity 0.2s var(--ease), border-color 0.2s var(--ease);
+  transition: opacity 0.2s var(--ease), border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
 }
 .modal__thumb img {
+  display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
 }
 .modal__thumb:hover { opacity: 1; }
+.modal__thumb:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  opacity: 1;
+}
 .modal__thumb[aria-pressed="true"] {
   border-color: var(--accent);
   opacity: 1;
+  box-shadow: 0 0 0 2px var(--accent-ring);
 }
+.modal__thumb.is-error img { visibility: hidden; }
+.modal__thumb.is-error::after {
+  content: "!";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+/* Lightbox state: the same app dialog expands into a full viewer.
+   No second modal, no duplicated image or thumbnails. */
+.modal.is-lightbox .modal__dialog {
+  width: min(1200px, 100%);
+  height: min(92vh, 960px);
+  max-height: 100%;
+}
+.modal.is-lightbox .modal__scroll {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  padding: 0;
+  overscroll-behavior: contain;
+}
+.modal.is-lightbox .modal__close,
+.modal.is-lightbox .modal__head,
+.modal.is-lightbox .modal__body { display: none; }
+.modal.is-lightbox .modal__gallery {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  margin-block-start: 0;
+  background: var(--white);
+}
+
+.modal__viewer {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  padding: 10px clamp(12px, 2vw, 18px);
+  border-block-end: 1px solid var(--border);
+  background: var(--white);
+}
+.modal__viewer-head {
+  display: flex;
+  flex: 1 1 0;
+  order: 1;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+.modal__viewer-title {
+  margin: 0;
+  overflow: hidden;
+  font-size: 0.86rem;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.modal__viewer-counter {
+  flex: 0 0 auto;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+.modal__viewer-counter:empty { display: none; }
+.modal__viewer-tools {
+  display: flex;
+  flex: 1 1 100%;
+  order: 3;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.modal__viewer-sep {
+  width: 1px;
+  height: 22px;
+  margin-inline: 2px;
+  background: var(--border);
+}
+@media (min-width: 641px) {
+  .modal__viewer { flex-wrap: nowrap; }
+  .modal__viewer-tools { flex: 0 0 auto; order: 3; justify-content: flex-end; }
+  .modal__viewer .viewer-btn--close { order: 4; }
+}
+
+.viewer-btn {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 36px;
+  height: 36px;
+  padding-inline: 9px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--white);
+  color: var(--ink-2);
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  transition: color 0.2s var(--ease), border-color 0.2s var(--ease),
+              background-color 0.2s var(--ease), opacity 0.2s var(--ease);
+}
+.viewer-btn:hover:not([disabled]) {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.viewer-btn[disabled] { opacity: 0.42; cursor: not-allowed; }
+.viewer-btn[aria-pressed="true"] {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.viewer-btn--close { order: 2; color: var(--ink); }
+.viewer-btn--close:hover:not([disabled]) {
+  color: #B91C1C;
+  border-color: #FCA5A5;
+  background: #FEF2F2;
+}
+.viewer-zoom {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 52px;
+  height: 36px;
+  padding-inline: 6px;
+  border-radius: 9px;
+  background: var(--bg-soft);
+  color: var(--ink-2);
+  font-size: 0.78rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/* Viewer stage: scrollable canvas around the real-size image */
+.modal.is-lightbox .modal__gallery-view {
+  flex: 1 1 auto;
+  align-self: stretch;
+  align-items: stretch;
+  min-height: 0;
+}
+.modal.is-lightbox .modal__stage {
+  flex: 1 1 auto;
+  align-self: stretch;
+  width: auto;
+  max-width: none;
+  height: auto;
+  max-height: none;
+  min-height: 0;
+  aspect-ratio: auto;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--media-bg);
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: none;
+  direction: ltr;
+  cursor: zoom-in;
+  -webkit-user-select: none;
+  user-select: none;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(51, 65, 85, 0.45) transparent;
+}
+.modal.is-lightbox .modal__stage.is-pannable { cursor: grab; }
+.modal.is-lightbox .modal__stage.is-panning { cursor: grabbing; }
+.modal.is-lightbox .modal__stage::-webkit-scrollbar { width: 9px; height: 9px; }
+.modal.is-lightbox .modal__stage::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: rgba(51, 65, 85, 0.4);
+  background-clip: padding-box;
+}
+.modal.is-lightbox .modal__stage::-webkit-scrollbar-track { background: transparent; }
+.modal.is-lightbox .modal__surface {
+  flex: none;
+  width: max-content;
+  height: max-content;
+  min-width: 100%;
+  min-height: 100%;
+}
+.modal.is-lightbox .modal__stage img {
+  flex: none;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  object-fit: contain;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.08), 0 22px 48px -24px rgba(15, 23, 42, 0.55);
+}
+.modal.is-lightbox .modal__open-viewer { display: none; }
+.modal.is-lightbox .modal__thumbs {
+  flex: 0 0 auto;
+  margin-block-start: 0;
+  padding: 10px clamp(12px, 2vw, 18px);
+  border-block-start: 1px solid var(--border);
+  background: var(--white);
+}
+
+/* Prev / next overlay */
+.modal__nav {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: none;
+  pointer-events: none;
+}
+.modal.is-lightbox .modal__nav { display: block; }
+.modal__nav-btn {
+  position: absolute;
+  inset-block-start: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid rgba(203, 213, 225, 0.95);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--ink-2);
+  box-shadow: 0 10px 24px -14px rgba(15, 23, 42, 0.6);
+  pointer-events: auto;
+  transition: color 0.2s var(--ease), border-color 0.2s var(--ease),
+              background-color 0.2s var(--ease), transform 0.2s var(--ease);
+}
+.modal__nav-btn--prev { inset-inline-start: 10px; }
+.modal__nav-btn--next { inset-inline-end: 10px; }
+.modal__nav-btn[hidden] { display: none; }
+/* Mirror the chevrons with the writing direction: in RTL the next image is
+   to the left, so the "next" arrow must point left. */
+[dir="rtl"] .modal__nav-btn svg { transform: scaleX(-1); }
+.modal__nav-btn:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: #fff;
+  transform: translateY(-50%) scale(1.05);
+}
+.modal__nav-btn:active { transform: translateY(-50%) scale(0.97); }
 
 .modal__body {
   display: grid;
@@ -2269,6 +2694,19 @@ html[dir="rtl"] .contact-form__send { transform: scaleX(-1); }
   .modal__close { inset-block-start: 10px; inset-inline-end: 10px; width: 34px; height: 34px; }
   .modal__thumb { width: 72px; }
 
+  .modal__stage { --media-max-h: min(58vh, 540px); border-radius: 14px; }
+  .modal.is-lightbox .modal__dialog { width: 100%; height: 94vh; max-height: 94vh; }
+  .modal.is-lightbox .modal__scroll { padding: 0; }
+  .modal__viewer { padding: 8px 10px; gap: 8px 6px; }
+  .modal__viewer-title { font-size: 0.82rem; }
+  .viewer-btn { height: 34px; min-width: 34px; padding-inline: 8px; }
+  .viewer-zoom { height: 34px; min-width: 48px; }
+  .viewer-btn--close .viewer-btn__label { display: none; }
+  .modal.is-lightbox .modal__thumbs { padding: 8px 10px; }
+  .modal__nav-btn { width: 38px; height: 38px; }
+  .modal__nav-btn--prev { inset-inline-start: 8px; }
+  .modal__nav-btn--next { inset-inline-end: 8px; }
+
   .ach-card__body { padding: 18px; }
   .lightbox__scroll { padding: 16px; }
 
@@ -2295,6 +2733,8 @@ html[dir="rtl"] .contact-form__send { transform: scaleX(-1); }
   .brand__name { max-width: 110px; overflow: hidden; text-overflow: ellipsis; }
   .lightbox__arrow span { display: none; }
   .lightbox__arrow { padding-inline: 11px; }
+  .viewer-btn { padding-inline: 7px; gap: 4px; }
+  .viewer-zoom { min-width: 44px; }
 }
 
 /* ---------- 12. Motion & print preferences ---------- */
