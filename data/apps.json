@@ -75,7 +75,7 @@
       "title_en": "Office Bag",
       "description_ar": "الحقيبة المكتبية تطبيق عربي متكامل يجمع الأدوات المكتبية اليومية في مكان واحد، طوّره صفاء محمد ضمن فريق صُنّاع عام 2026، ليكون رفيقاً عملياً في تنظيم العمل المكتبي وإنتاج المستندات، بواجهة عربية أصيلة تدعم الاتجاه من اليمين إلى اليسار. يشمل تنظيم المستندات والصور، وتجهيز واستنساخ المستمسكات والوثائق الرسمية.",
       "description_en": "Office Bag is an integrated Arabic app that brings everyday office tools together in one place. Developed by Safa Mohammed with the Sunna‘ (Maker) team in 2026, it is a practical companion for organising office work and producing documents, with an authentic Arabic interface that supports right-to-left layout. It includes organising documents and images, and preparing and copying official documents and IDs.",
-      "version": "",
+      "version": "1.0.0",
       "category_key": "desktop",
       "category_ar": "برامج مكتبية",
       "category_en": "Desktop",
@@ -85,8 +85,8 @@
         "assets/images/apps/office-bag-2.jpg"
       ],
       "github_repo": "",
-      "download_url": "",
-      "file_size": "",
+      "download_url": "https://t.me/b0ss0d",
+      "file_size": "45",
       "install_steps_ar": [
         "لم يُضف رابط التحميل بعد. تواصل معي عبر البريد الإلكتروني للحصول على نسخة من التطبيق."
       ],
