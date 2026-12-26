@@ -102,22 +102,30 @@
       "title_en": "Anki Accounting",
       "description_ar": "نظام محاسبي وإداري محلي بالكامل يعمل دون الحاجة إلى اتصال بالإنترنت (100% Offline)، طوّره صفاء محمد وفريق صُنّاع عام 2026. صُمم خصيصاً لتلبية احتياجات الورش ومحلات الهواتف والصيانة ومراكز الخدمة والأنشطة التجارية التي تدير مخازن وقطع غيار وتفاصيل صيانة، ويشمل: إدارة أوامر الصيانة وأجور العمل، وإدارة المخزون وقطع الغيار، والفواتير والمبيعات السريعة، وحسابات العملاء والموردين، والتقارير المالية والأرباح.",
       "description_en": "A fully local accounting and management system that works completely offline (100% Offline), developed by Safa Mohammed and the Sunna‘ (Maker) team in 2026. It is designed for workshops, phone and repair shops, service centres and businesses that manage stock, spare parts and repair details. It includes repair orders and labour costs, inventory and spare-parts management, fast invoicing and sales, customer and supplier accounts, and financial and profit reports.",
-      "version": "",
+      "version": "1.0.0",
       "category_key": "utilities",
       "category_ar": "أدوات مساعدة",
       "category_en": "Utilities",
-      "icon": "assets/images/apps/anki-icon.jpg",
+      "icon": "assets/images/apps/anki-accounting-icon.jpg",
       "screenshots": [
         "assets/images/apps/anki-1.jpg"
       ],
       "github_repo": "",
-      "download_url": "",
-      "file_size": "",
+      "download_url": "https://t.me/mr_safa_code/3133",
+      "file_size": "15.9",
       "install_steps_ar": [
-        "لم يُضف رابط التحميل بعد. تواصل معي عبر البريد الإلكتروني للحصول على نسخة من التطبيق."
+        "اضغط على زر التحميل للانتقال إلى منشور التطبيق في قناة تيليغرام",
+        "نزّل ملف التطبيق المرفق (يتضمن الملفات والسورس كود) إلى جهازك",
+        "فك الضغط عن الملف إن كان مضغوطًا ثم شغّل ملف التثبيت أو البرنامج",
+        "اتبع التعليمات الظاهرة على الشاشة حتى اكتمال التثبيت",
+        "افتح التطبيق وتأكد من عمله، وتابع القناة لأي تحديثات مستقبلية"
       ],
       "install_steps_en": [
-        "The download link is not available yet. Contact me by email to get a copy of the app."
+        "Click the Download button to open the app post on the Telegram channel",
+        "Download the attached package (includes the files and source code) to your device",
+        "Extract the archive if compressed, then run the installer or executable",
+        "Follow the on-screen instructions until installation is complete",
+        "Launch the app to verify it works, and follow the channel for future updates"
       ],
       "is_demo": false,
       "downloads_fallback": null
