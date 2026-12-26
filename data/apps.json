@@ -50,13 +50,21 @@
         "assets/images/apps/teacher-bag-2.jpg"
       ],
       "github_repo": "",
-      "download_url": "",
-      "file_size": "",
+      "download_url": "https://www.mediafire.com/file/37ib7zh5q8ch4z0/%25D8%25AD%25D9%2582%25D9%258A%25D8%25A8%25D8%25A9_%25D8%25A7%25D9%2584%25D9%2585%25D8%25B9%25D9%2584%25D9%2585_1.1.2_x64-setup.exe/file",
+      "file_size": "11.5",
       "install_steps_ar": [
-        "لم يُضف رابط التحميل بعد. تواصل معي عبر البريد الإلكتروني للحصول على نسخة من التطبيق."
+        "اضغط على زر التحميل للانتقال مباشرة إلى صفحة MediaFire",
+        "اضغط على زر Download في واجهة MediaFire وانتظر اكتمال التنزيل",
+        "افتح الملف من مجلد التنزيلات (Downloads) وفك الضغط عنه إن كان مضغوطًا",
+        "شغّل ملف التثبيت واتبع التعليمات الظاهرة على الشاشة حتى النهاية",
+        "افتح التطبيق بعد اكتمال التثبيت وتحقق من عمله"
       ],
       "install_steps_en": [
-        "The download link is not available yet. Contact me by email to get a copy of the app."
+        "Click the Download button to go directly to the MediaFire page",
+        "Click Download on the MediaFire screen and wait for the file to finish",
+        "Open the file from Downloads and extract it if it is archived",
+        "Run the installer and follow the on-screen instructions to completion",
+        "Launch the app after installation finishes and confirm it opens"
       ],
       "is_demo": false,
       "downloads_fallback": null
