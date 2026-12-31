@@ -1672,20 +1672,24 @@ html.modal-open body { overflow: hidden; }
   box-shadow: var(--shadow-md);
 }
 
+/* Natural-ratio media: the frame follows the real image ratio once JS records
+   metrics (data-orientation + --media-ratio); the image is contained, never
+   cropped or stretched. The fallback ratio only applies before metrics exist. */
 .ach-card__media {
   position: relative;
   aspect-ratio: 3 / 2;
+  max-height: 520px;
   overflow: hidden;
   background: var(--bg-soft);
 }
+.ach-card__media[data-orientation] { aspect-ratio: var(--media-ratio, 3 / 2); }
 .ach-card__media img {
+  display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  transition: transform 0.6s var(--ease);
+  object-fit: contain;
+  object-position: center;
 }
-.ach-card:hover .ach-card__media img,
-.ach-card:focus-within .ach-card__media img { transform: scale(1.025); }
 
 .ach-type {
   display: inline-flex;
@@ -1713,12 +1717,16 @@ html.modal-open body { overflow: hidden; }
 .ach-type--certificate { background: #EFF4FF; color: #1D4ED8; }
 .ach-type--shield { background: #FEF3C7; color: #92400E; }
 .ach-type--workshop { background: #EDE9FE; color: #5B21B6; }
+.ach-type--category { background: var(--white); color: var(--accent); }
 
 .ach-card__type {
   position: absolute;
   inset-block-start: 12px;
   inset-inline-start: 12px;
   z-index: 1;
+  max-width: calc(100% - 24px);
+  overflow: hidden;
+  text-overflow: ellipsis;
   box-shadow: 0 6px 14px -8px rgba(15, 23, 42, 0.45);
 }
 
@@ -1840,15 +1848,19 @@ html[lang="en"] .ach-card__title { line-height: 1.4; }
 .lightbox__media {
   margin: 0;
   aspect-ratio: 3 / 2;
+  max-height: min(72vh, 640px);
   border: 1px solid var(--border);
   border-radius: 16px;
   overflow: hidden;
   background: var(--bg-soft);
 }
+.lightbox__media[data-orientation] { aspect-ratio: var(--media-ratio, 3 / 2); }
 .lightbox__media img {
+  display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  object-position: center;
 }
 
 .lightbox__content { min-width: 0; padding-block-start: 4px; }
@@ -2023,18 +2035,19 @@ html[lang="en"] .lightbox__desc { line-height: 1.75; }
 
 .post-card__media {
   aspect-ratio: 16 / 10;
+  max-height: 420px;
   overflow: hidden;
   background: var(--bg-soft);
   border-block-end: 1px solid var(--border);
 }
+.post-card__media[data-orientation] { aspect-ratio: var(--media-ratio, 16 / 10); }
 .post-card__media img {
+  display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  transition: transform 0.6s var(--ease);
+  object-fit: contain;
+  object-position: center;
 }
-.post-card:hover .post-card__media img,
-.post-card:focus-within .post-card__media img { transform: scale(1.025); }
 
 .post-card__body {
   display: flex;
@@ -2122,16 +2135,20 @@ html[lang="en"] .post-card__summary { line-height: 1.7; }
 
 .reader__cover {
   aspect-ratio: 2 / 1;
+  max-height: min(64vh, 580px);
   margin: 0;
   border: 1px solid var(--border);
   border-radius: 18px;
   overflow: hidden;
   background: var(--bg-soft);
 }
+.reader__cover[data-orientation] { aspect-ratio: var(--media-ratio, 2 / 1); }
 .reader__cover img {
+  display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  object-position: center;
 }
 
 .reader__header { padding-block-start: 22px; }
@@ -2583,6 +2600,151 @@ html[dir="rtl"] .contact-form__send { transform: scaleX(-1); }
   transform: none;
 }
 
+/* ---------- 10b. Unified links, dynamic categories, app versions ---------- */
+/* Header navbar link strip (same resolved links as hero + contact). */
+.header__links {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: min(34vw, 430px);
+  padding-block: 2px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.header__links::-webkit-scrollbar { display: none; }
+.header__link {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  border-radius: 10px;
+  box-shadow: none;
+}
+.header__link svg { width: 16px; height: 16px; }
+
+/* Category tabs: optional small icon/image before the label. */
+.filter-tab__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  color: currentColor;
+  opacity: 0.9;
+}
+.filter-tab__icon svg { display: block; }
+.filter-tab__icon--image {
+  border-radius: 5px;
+  object-fit: cover;
+}
+
+.post-categories {
+  width: fit-content;
+  margin-block-end: 2px;
+}
+
+/* App card actions: main download stays primary, older versions + details secondary. */
+.app-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 8px;
+}
+.app-card__download { flex: 1 1 140px; }
+.app-card__versions { flex: 1 1 auto; }
+.app-card__details { flex: 0 0 auto; }
+.app-card__versions-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding-inline: 5px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.68rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.app-card__versions-count:empty { display: none; }
+
+/* Older versions list inside the app modal. */
+.modal__versions {
+  margin-block-start: 22px;
+  padding-block-start: 20px;
+  border-block-start: 1px solid var(--border);
+}
+.modal__versions .modal__heading { margin-block-end: 6px; }
+.modal__versions-hint {
+  font-size: 0.8rem;
+  line-height: 1.7;
+  color: var(--muted);
+}
+.versions-list {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.version-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--bg-soft);
+}
+.version-row__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.version-row__version {
+  background: var(--white);
+  border: 1px solid var(--border);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.version-row__date {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.version-row__notes {
+  font-size: 0.82rem;
+  line-height: 1.75;
+  color: var(--ink-2);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+/* Dynamic category badges on posts. */
+.post-card__category {
+  align-self: flex-start;
+  max-width: 100%;
+  margin-block-end: 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.post-category {
+  max-width: 100%;
+  margin-block-end: 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .header__links { max-width: 32vw; }
+}
+
 /* ---------- 11. Responsive ---------- */
 @media (max-width: 1024px) {
   .hero__inner {
@@ -2668,6 +2830,9 @@ html[dir="rtl"] .contact-form__send { transform: scaleX(-1); }
   .brand__mark { width: 40px; height: 40px; border-radius: 12px; font-size: 0.86rem; }
   .lang-toggle { height: 38px; padding-inline: 11px; font-size: 0.74rem; }
   .menu-toggle { width: 40px; height: 40px; }
+  .header__actions { gap: 6px; }
+  .header__links { max-width: 34vw; gap: 4px; }
+  .header__link { width: 30px; height: 30px; border-radius: 9px; }
 
   .hero { padding-block: 30px 64px; }
   .hero__visual { width: min(100%, 300px); }

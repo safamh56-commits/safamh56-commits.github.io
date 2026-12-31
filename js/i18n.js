@@ -98,6 +98,14 @@
       'apps.modal.loading': 'جارٍ تحميل اللقطة…',
       'apps.modal.loadError': 'تعذر تحميل اللقطة.',
       'apps.modal.retry': 'إعادة المحاولة',
+      'apps.categories.aria': 'تصفية التطبيقات حسب الفئة',
+      'apps.versions.button': 'الإصدارات السابقة',
+      'apps.versions.title': 'سجل الإصدارات السابقة',
+      'apps.versions.hint': 'نسخ أقدم متاحة للتحميل المباشر. زر التحميل الرئيسي أعلاه يفتح أحدث إصدار دائماً.',
+      'apps.versions.download': 'تحميل هذه النسخة',
+      'apps.versions.fact': 'الإصدار الحالي',
+
+      'category.uncategorized': 'غير مصنف',
 
       'section.achievements.eyebrow': 'التقدير',
       'section.achievements.title': 'الشهادات والدروع والورش التدريبية',
@@ -124,6 +132,7 @@
       'ach.modal.counter': 'العنصر',
       'ach.modal.of': 'من',
       'ach.modal.imageAlt': 'صورة الإنجاز',
+      'ach.categories.aria': 'تصفية الإنجازات حسب الفئة',
 
       'section.posts.eyebrow': 'المعرفة',
       'section.posts.title': 'المنشورات والمقالات',
@@ -143,6 +152,7 @@
       'posts.modal.copyStatus': 'تم نسخ رابط المقال إلى الحافظة.',
       'posts.modal.copyError': 'تعذّر نسخ الرابط. انسخه من شريط العنوان.',
       'posts.modal.readerAria': 'نص المقال',
+      'posts.categories.aria': 'تصفية المنشورات حسب الفئة',
 
       'section.contact.eyebrow': 'تواصل',
       'section.contact.title': 'لنتحدث',
@@ -156,8 +166,9 @@
       'contact.copyError': 'تعذّر النسخ. انسخ البريد يدوياً.',
       'contact.location.label': 'الموقع',
       'contact.availability.label': 'الحالة',
-      'contact.social.title': 'المنصات',
-      'contact.social.aria': 'روابط المنصات الاجتماعية',
+      'contact.social.title': 'المنصات والمواقع',
+      'contact.social.aria': 'روابط المنصات والمواقع',
+      'header.links.aria': 'روابط التواصل والمواقع',
 
       'social.scholar': 'جوجل سكولار',
       'social.orcid': 'أوركيد',
@@ -168,6 +179,10 @@
       'social.telegram_channel': 'قناة صُنّاع للأعمال البرمجية',
       'social.instagram': 'إنستغرام',
       'social.tiktok': 'تيك توك',
+      'social.facebook': 'فيسبوك',
+      'social.x': 'منصة X',
+      'social.whatsapp': 'واتساب',
+      'social.custom': 'رابط خارجي',
       'social.email': 'البريد الإلكتروني',
       'social.website': 'الموقع الشخصي',
 
@@ -281,6 +296,14 @@
       'apps.modal.loading': 'Loading screenshot…',
       'apps.modal.loadError': 'Could not load this screenshot.',
       'apps.modal.retry': 'Try again',
+      'apps.categories.aria': 'Filter apps by category',
+      'apps.versions.button': 'Previous versions',
+      'apps.versions.title': 'Version history',
+      'apps.versions.hint': 'Older builds are available for direct download. The main download button above always opens the latest version.',
+      'apps.versions.download': 'Download this version',
+      'apps.versions.fact': 'Current version',
+
+      'category.uncategorized': 'Uncategorized',
 
       'section.achievements.eyebrow': 'Recognition',
       'section.achievements.title': 'Certificates, awards & workshops',
@@ -307,6 +330,7 @@
       'ach.modal.counter': 'Item',
       'ach.modal.of': 'of',
       'ach.modal.imageAlt': 'Achievement image',
+      'ach.categories.aria': 'Filter achievements by category',
 
       'section.posts.eyebrow': 'Knowledge',
       'section.posts.title': 'Blog & posts',
@@ -326,6 +350,7 @@
       'posts.modal.copyStatus': 'Article link copied to clipboard.',
       'posts.modal.copyError': 'Could not copy the link. Copy it from the address bar.',
       'posts.modal.readerAria': 'Article body',
+      'posts.categories.aria': 'Filter posts by category',
 
       'section.contact.eyebrow': 'Contact',
       'section.contact.title': "Let's talk",
@@ -339,8 +364,9 @@
       'contact.copyError': 'Could not copy. Copy the address by hand.',
       'contact.location.label': 'Location',
       'contact.availability.label': 'Status',
-      'contact.social.title': 'Platforms',
-      'contact.social.aria': 'Social platform links',
+      'contact.social.title': 'Platforms & websites',
+      'contact.social.aria': 'Platform and website links',
+      'header.links.aria': 'Contact and website links',
 
       'social.scholar': 'Google Scholar',
       'social.orcid': 'ORCID',
@@ -351,6 +377,10 @@
       'social.telegram_channel': "Suna'a Software Channel",
       'social.instagram': 'Instagram',
       'social.tiktok': 'TikTok',
+      'social.facebook': 'Facebook',
+      'social.x': 'X (Twitter)',
+      'social.whatsapp': 'WhatsApp',
+      'social.custom': 'External link',
       'social.email': 'Email',
       'social.website': 'Personal website',
 

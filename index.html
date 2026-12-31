@@ -83,6 +83,8 @@
       </nav>
 
       <div class="header__actions">
+        <nav class="header__links" id="headerSocial" aria-label="روابط التواصل والمواقع" data-i18n-aria="header.links.aria" hidden></nav>
+
         <button class="lang-toggle" id="langToggle" type="button" aria-label="التبديل إلى الإنجليزية" data-i18n-aria="lang.toggle">
           <svg class="lang-toggle__icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
             <circle cx="12" cy="12" r="9"></circle>
@@ -379,6 +381,8 @@
             </button>
           </div>
 
+          <div class="filter-tabs post-categories" id="postCategories" role="group" hidden></div>
+
           <div class="filter-tabs posts-tags" id="postTags" role="group"
                aria-label="تصفية المنشورات حسب الوسم" data-i18n-aria="posts.tags.aria">
             <button class="filter-tab" type="button" data-post-tag="all" aria-pressed="true">
@@ -580,6 +584,16 @@
           </svg>
           <span class="app-card__download-label"></span>
         </a>
+        <button class="btn btn--ghost btn--sm app-card__versions" type="button" aria-haspopup="dialog" aria-controls="appModal" hidden>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"></path>
+            <path d="M3.5 4.5V9H8"></path>
+            <path d="M12 8v4.5l3 1.8"></path>
+          </svg>
+          <span class="app-card__versions-label"></span>
+          <span class="app-card__versions-count" dir="ltr"></span>
+        </button>
         <button class="btn btn--ghost btn--sm app-card__details" type="button" aria-haspopup="dialog" aria-controls="appModal">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"
                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -717,6 +731,12 @@
           <section class="modal__section">
             <h3 class="modal__heading" data-i18n="apps.modal.install">خطوات التثبيت</h3>
             <ol class="install-steps" id="modalSteps"></ol>
+
+            <div class="modal__versions" id="modalVersionsSection" hidden>
+              <h3 class="modal__heading" data-i18n="apps.versions.title">سجل الإصدارات السابقة</h3>
+              <p class="modal__versions-hint" data-i18n="apps.versions.hint"></p>
+              <ul class="versions-list" id="modalVersions"></ul>
+            </div>
           </section>
 
           <aside class="modal__aside">
@@ -877,6 +897,7 @@
       </div>
 
       <div class="post-card__body">
+        <span class="chip chip--accent post-card__category" hidden></span>
         <div class="post-card__tags"></div>
         <h3 class="post-card__title"></h3>
         <p class="post-card__summary"></p>
@@ -934,6 +955,7 @@
           </figure>
 
           <header class="reader__header">
+            <span class="chip chip--accent post-category" id="postModalCategory" hidden></span>
             <div class="reader__tags" id="postModalTags"></div>
             <h2 class="reader__title" id="postModalTitle"></h2>
             <p class="reader__summary" id="postModalSummary"></p>
@@ -1008,6 +1030,7 @@
   </footer>
 
   <script src="js/i18n.js" defer></script>
+  <script src="js/core.js" defer></script>
   <script src="js/app.js" defer></script>
 </body>
 </html>
