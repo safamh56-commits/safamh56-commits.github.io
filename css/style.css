@@ -2825,6 +2825,25 @@ html[dir="rtl"] .contact-form__send { transform: scaleX(-1); }
   .footer__meta { justify-content: center; }
 }
 
+@media (max-width: 520px) {
+  /* On narrow phones the header needs room for the links strip + language +
+     menu, so the brand mark stays visible while its text remains available
+     to screen readers without taking horizontal space. */
+  .brand { gap: 0; }
+  .brand__text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+}
+
 @media (max-width: 640px) {
   .brand__name { font-size: 0.86rem; }
   .brand__mark { width: 40px; height: 40px; border-radius: 12px; font-size: 0.86rem; }
@@ -2895,7 +2914,8 @@ html[dir="rtl"] .contact-form__send { transform: scaleX(-1); }
 }
 
 @media (max-width: 380px) {
-  .brand__name { max-width: 110px; overflow: hidden; text-overflow: ellipsis; }
+  .header__inner { gap: 6px; padding-inline: 14px; }
+  .header__links { max-width: 98px; }
   .lightbox__arrow span { display: none; }
   .lightbox__arrow { padding-inline: 11px; }
   .viewer-btn { padding-inline: 7px; gap: 4px; }
